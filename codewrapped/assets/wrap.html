@@ -57,7 +57,7 @@ button,a{font:inherit;color:inherit}
 .screen .slide .tag{bottom:3.2cqw}
 
 /* reply bar */
-.reply{position:relative;display:flex;align-items:center;gap:8px;height:var(--bar);padding:0 12px;background:#0b0a09}
+.reply{position:relative;z-index:7;display:flex;align-items:center;gap:8px;height:var(--bar);padding:0 12px;background:#0b0a09}
 .pill{flex:1;min-width:0;height:42px;border-radius:999px;border:1px solid rgba(244,240,230,.32);background:transparent;color:var(--paper);text-align:left;padding:0 16px;font-size:13px;cursor:pointer;
   display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pill:hover{border-color:rgba(244,240,230,.6)}
@@ -121,8 +121,12 @@ button,a{font:inherit;color:inherit}
 .tile figcaption span{display:block;color:var(--faint);margin-top:2px}
 .tile .dl{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(244,240,230,.22);display:grid;place-items:center;text-decoration:none;font-size:15px}
 .tile .dl:hover{background:var(--paper);color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:calc(var(--bar) + 20px);transform:translate(-50%,10px);z-index:30;background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:absolute;left:12px;right:12px;bottom:calc(var(--bar) + 12px);z-index:9;display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.35;font-weight:600;
+  padding:11px 10px 11px 16px;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast span{flex:1}
+.toast kbd{font-family:var(--mono);font-size:12px;background:rgba(29,28,26,.08);border:1px solid rgba(29,28,26,.18);border-radius:5px;padding:0 5px}
+.toast button{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(29,28,26,.08);cursor:pointer;font-size:13px}
 .empty{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:99;background:#0f0e0d}
 
 /* phones and narrow windows: the story is the whole screen, the reply bar under it */
@@ -156,7 +160,9 @@ button,a{font:inherit;color:inherit}
         <a class="ib" data-share="bsky" target="_blank" rel="noopener" aria-label="Post on Bluesky" title="Post on Bluesky"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.3 4.4c2.3 1.7 4.8 5.2 5.7 7.1.9-1.9 3.4-5.4 5.7-7.1 1.7-1.2 4.3-2.2 4.3.8 0 .6-.3 5.1-.5 5.8-.7 2.5-3.3 3.2-5.6 2.8 4 .7 5 3 2.8 5.3-4.2 4.3-6-1.1-6.5-2.5l-.2-.5-.2.5c-.5 1.4-2.3 6.8-6.5 2.5-2.2-2.3-1.2-4.6 2.8-5.3-2.3.4-4.9-.3-5.6-2.8-.2-.7-.5-5.2-.5-5.8 0-3 2.6-2 4.3-.8z"/></svg></a>
         <a class="ib" id="saveCard" aria-disabled="true" aria-label="Save this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg></a>
         <button type="button" class="ib" data-copytext aria-label="Copy the text" title="Copy the text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button>
+        <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button" aria-label="Dismiss">✕</button></div>
         <div class="menu" id="menu" role="menu">
+          <button type="button" role="menuitem" data-sharesheet hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share…<small>with the card</small></button>
           <a role="menuitem" data-share="x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.5 4.7H5.7z"/></svg>Post on X</a>
           <a role="menuitem" data-share="bsky" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.3 4.4c2.3 1.7 4.8 5.2 5.7 7.1.9-1.9 3.4-5.4 5.7-7.1 1.7-1.2 4.3-2.2 4.3.8 0 .6-.3 5.1-.5 5.8-.7 2.5-3.3 3.2-5.6 2.8 4 .7 5 3 2.8 5.3-4.2 4.3-6-1.1-6.5-2.5l-.2-.5-.2.5c-.5 1.4-2.3 6.8-6.5 2.5-2.2-2.3-1.2-4.6 2.8-5.3-2.3.4-4.9-.3-5.6-2.8-.2-.7-.5-5.2-.5-5.8 0-3 2.6-2 4.3-.8z"/></svg>Post on Bluesky</a>
           <a role="menuitem" id="saveCard2" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>Save this card<small id="saveNote"></small></a>
@@ -181,8 +187,8 @@ button,a{font:inherit;color:inherit}
   </div>
   <div class="grid" id="grid"></div>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="png/pngs.js" onerror="window.CW_PNGS = null"></script>
 <script>/*__STORY_JS__*/</script>
 <script>
 (() => {
@@ -262,11 +268,76 @@ $("#next").addEventListener("click", () => player.go(player.current + 1));
 $("#player").focus({ preventScroll: true });
 
 /* ------------------------------------------------------------------ buttons, wherever they are */
-const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); };
+/* the story waits while a toast is up */
+function toast(html, ms = 1800) {
+  const t = $("#toast"); t.querySelector("span").innerHTML = html; t.classList.add("on"); player.pause(true);
+  clearTimeout(t._h); t._h = setTimeout(hideToast, ms);
+}
+function hideToast() { $("#toast").classList.remove("on"); if (!$("#gallery").classList.contains("open")) player.pause(false); }
+$("#toast button").addEventListener("click", ev => { ev.stopPropagation(); hideToast(); });
+
+/* ------------------------------------------------------------------ posting, with the card attached
+   Web composers (x.com/intent, bsky intent) only take text, so the image travels another way:
+   1. phones and Safari: the system share sheet, with the PNG and the text
+   2. desktop: the PNG goes on the clipboard, then the composer opens; you paste it
+   3. no clipboard: the PNG is downloaded, then the composer opens
+   4. no PNGs at all: text only, and we say why */
+const B64 = window.CW_PNGS || {}, files = {};
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+function pngFile(path) { // base64 from png/pngs.js -> File, built once
+  if (!path || !B64[path]) return null;
+  if (!files[path]) {
+    const bin = atob(B64[path]), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const card = (/png\/([a-z0-9]+)-/.exec(path) || [, "card"])[1];
+    files[path] = new File([bytes], `codewrapped-${card}.png`, { type: "image/png" });
+  }
+  return files[path];
+}
+function imagePath() { // the card on screen, else the receipt, else anything we have
+  const slide = player.slides[player.current], card = slide && slide.dataset.card;
+  return (card && pngFor(card)) || pngFor("receipt") || (F.png || [])[0] || null;
+}
+const canShareFile = file => !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+const sheetFirst = () => matchMedia("(pointer: coarse)").matches || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent));
+function download(path) { const a = document.createElement("a"); a.href = path; a.download = path.split("/").pop(); document.body.appendChild(a); a.click(); a.remove(); }
+async function shareSheet(file) {
+  player.pause(true);
+  try { await navigator.share({ files: [file], text: shareText }); }
+  catch (e) { if (e && e.name !== "AbortError") toast("Couldn't open the share sheet. Try Post on X or Bluesky.", 4000); }
+}
+async function post(platform) {
+  const url = shareUrl[platform], path = imagePath(), file = pngFile(path);
+  player.pause(true); menu(false);
+  if (canShareFile(file) && sheetFirst()) return shareSheet(file);
+  if (file && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+    try { // the write has to happen in the click, before the new tab takes focus
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
+      window.open(url, "_blank", "noopener");
+      return toast(`Card copied. Paste it into your post (<kbd>${isMac ? "⌘V" : "Ctrl+V"}</kbd>).`, 6000);
+    } catch (e) { /* fall through to a download */ }
+  }
+  if (path) {
+    download(path); window.open(url, "_blank", "noopener");
+    return toast("Card saved to Downloads. Attach it to your post.", 6000);
+  }
+  window.open(url, "_blank", "noopener");
+  toast("Posting text only: there are no card images. Run <kbd>codewrapped</kbd> with Chrome or Chromium installed to make them.", 6000);
+}
 $$("[data-share]").forEach(a => {
-  a.href = shareUrl[a.dataset.share];
-  a.addEventListener("click", () => player.pause(true)); // you're off posting; the story waits
+  a.href = shareUrl[a.dataset.share]; // still a real link for middle-click / no script
+  a.addEventListener("click", ev => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
+    ev.preventDefault(); ev.stopPropagation(); post(a.dataset.share);
+  });
 });
+{ // a plain "Share…" when this browser can hand the card to the system share sheet
+  const any = pngFile(pngFor("receipt") || (F.png || [])[0]);
+  $$("[data-sharesheet]").forEach(b => {
+    b.hidden = !canShareFile(any);
+    b.addEventListener("click", ev => { ev.stopPropagation(); menu(false); const f = pngFile(imagePath()); if (f) shareSheet(f); });
+  });
+}
 $$("[data-copytext]").forEach(b => b.addEventListener("click", async ev => {
   ev.stopPropagation();
   try { await navigator.clipboard.writeText(shareText); toast("Copied. Paste it anywhere."); } catch (e) { toast("Couldn't copy. Your browser said no."); }
@@ -310,6 +381,13 @@ addEventListener("keydown", ev => {
   if ($("#gallery").classList.contains("open")) closeGallery(); else if ($("#menu").classList.contains("open")) { menu(false); player.pause(false); }
 });
 if (CW.params.has("menu")) menu(true); // test hook
+if (CW.params.has("test")) { // test hook: record clipboard writes and opened tabs instead of doing them
+  window.__calls = [];
+  const rec = name => (...args) => { window.__calls.push([name, ...args.map(a => Array.isArray(a) ? `items:${a.length}:${a[0] && a[0].types}` : String(a))]); return name === "open" ? null : Promise.resolve(); };
+  try { Object.defineProperty(navigator, "clipboard", { value: { write: rec("clipboard.write"), writeText: rec("clipboard.writeText") }, configurable: true }); } catch (e) {}
+  window.open = rec("open");
+  window.__cw = { pngFile, imagePath, b64: B64 };
+}
 if (CW.params.has("gallery")) openGallery(); // test hook
 })();
 </script>

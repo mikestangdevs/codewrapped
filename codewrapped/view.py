@@ -4,7 +4,7 @@
 <out>/cards/<card>-<size>.html    every card at every size (cheap: plain html)
 <out>/png/<card>-<size>.png       pngs for one size (needs a chromium-family browser)
 """
-import concurrent.futures, functools, http.server, json, os, pathlib, socketserver, sys, webbrowser
+import base64, concurrent.futures, functools, http.server, json, os, pathlib, socketserver, sys, webbrowser
 from . import card, logos, roast
 
 # file name -> how the renderer makes it
@@ -62,7 +62,8 @@ def inline_json(x):
     return json.dumps(x, separators=(",", ":")).replace("</", "<\\/")
 
 
-def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=False, redact=False, png=True):
+def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=False, redact=False, png=True,
+          progress=None):
     os.makedirs(os.path.join(out, "cards"), exist_ok=True)
     for name, make in CARDS.items():
         for sz in card.SIZES:
@@ -74,10 +75,21 @@ def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=
         if browser:
             os.makedirs(os.path.join(out, "png"), exist_ok=True)
             jobs = {f"png/{name}-{size}.png": CARDS[name](s, size, demo, redact) for name in pngs}
+            if progress:
+                progress(0, len(jobs))
             # each screenshot is its own headless browser launch; a few at once hides the startup cost
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-                list(ex.map(lambda kv: card.shoot(kv[1], os.path.join(out, kv[0]), size, browser=browser), jobs.items()))
+                futs = [ex.submit(card.shoot, page, os.path.join(out, rel), size, browser=browser) for rel, page in jobs.items()]
+                for i, f in enumerate(concurrent.futures.as_completed(futs), 1):
+                    f.result()
+                    if progress:
+                        progress(i, len(futs))
             made = list(jobs)
+            # the share buttons attach the card itself; a page opened from disk can't read the
+            # png files next to it, but it can load a script, so the bytes ride along in one
+            with open(os.path.join(out, "png", "pngs.js"), "w", encoding="utf-8") as fh:
+                data = {rel: base64.b64encode(open(os.path.join(out, rel), "rb").read()).decode() for rel in made}
+                fh.write("window.CW_PNGS = " + json.dumps(data) + ";\n")
         else:
             print("codewrapped: no chrome/chromium/edge/brave found, skipping PNGs (the page still works).\n"
                   "  set CHROME=/path/to/browser or run: npx playwright install chromium", file=sys.stderr)

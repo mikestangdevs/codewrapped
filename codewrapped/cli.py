@@ -47,7 +47,10 @@ def main(argv=None):
             year = a.year or year_now
             since, until = stats.year_bounds(year, tz)
             label = str(year)
-        s = stats.compute(since, tz, a.only.split(",") if a.only else None, not a.no_cache, until, progress=t.progress)
+        collected = stats.collect(a.only.split(",") if a.only else None, not a.no_cache,
+                                  lambda done, total: t.progress(done, total, "reading logs", count=False))
+        t.status("tallying hours")
+        s = stats.summarize(collected, since, tz, until)
         s["label"], s["year"] = label, year
     if not s["sessions"]:
         looked = ", ".join(dict.fromkeys(v[0] for v in sources.SOURCES.values()))
@@ -58,9 +61,16 @@ def main(argv=None):
     if a.json:
         json.dump(s, open(a.json, "w", encoding="utf-8"), indent=1)
 
+    if s.get("agents"):
+        n = sum(1 for x in s["agents"] if x["sessions"])
+        t.step(f"read {s['sessions']:,} sessions from {n} agent{'s' if n != 1 else ''}")
     out = a.out or f"codewrapped-{str(s.get('label', 'wrap')).replace(' ', '-')}"
     pngs = view.card_names(a.cards)
-    index, made = view.write(s, out, a.size, pngs, a.demo, a.redact_projects, png=not a.no_png)
+    index, made = view.write(s, out, a.size, pngs, a.demo, a.redact_projects, png=not a.no_png,
+                             progress=lambda done, total: t.progress(done, total, "printing cards"))
+    if made:
+        t.step(f"printed {len(made)} card{'s' if len(made) != 1 else ''}")
+    t.say()
 
     top = roast.roasts(s, a.redact_projects)
     line = f"{top[0][2]} {top[0][3]}" if top else None

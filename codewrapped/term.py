@@ -1,7 +1,7 @@
 """codewrapped: terminal output. a red block-letter header, a progress bar while logs are
 read, and a receipt that prints line by line. stdlib only; plain text when piped, when
 NO_COLOR is set, or when the console can't draw block characters."""
-import datetime as dt, math, os, sys, time
+import datetime as dt, math, os, sys, threading, time
 
 # 5-pixel-tall letters, drawn two pixel rows per text row with half blocks
 GLYPHS = {
@@ -18,6 +18,7 @@ GLYPHS = {
 ICON = ["┌───┐", "│ ≡ │", "└┴┴┴┘"]
 ICON_ASCII = [".---.", "| = |", "'^^^'"]
 
+SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 RED, PAPER, DIM, BOLD, RESET = (217, 54, 43), (244, 240, 230), (111, 106, 96), "\033[1m", "\033[0m"
 
 
@@ -25,6 +26,7 @@ class Term:
     def __init__(self, stream=None, quiet=False):
         self.out = stream or sys.stdout
         self.quiet = quiet
+        self._text, self._since, self._ticker, self._lock = None, 0.0, None, threading.Lock()
         self.tty = self.out.isatty()
         self.color = self.tty and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb" and _enable_vt()
         self.truecolor = os.environ.get("COLORTERM") in ("truecolor", "24bit") or os.environ.get("WT_SESSION") or sys.platform == "darwin"
@@ -64,18 +66,56 @@ class Term:
 
     # ------------------------------------------------------------------ progress
 
-    def progress(self, done, total, label="reading logs"):
+    def progress(self, done, total, label="reading logs", count=True):
+        """a bar on the live line; step() replaces it with a finished line"""
         if self.quiet or not self.tty or not total:
             return
         width = 28
-        fill = round(width * done / total)
+        fill = min(width, round(width * done / total))
         full, empty = ("█", "░") if self.blocks else ("#", "-")
         bar = self.c(full * fill, RED) + self.c(empty * (width - fill), DIM)
-        print(f"\r  {label} {bar} {done:,}/{total:,}", end="" if done < total else "\n", file=self.out, flush=True)
+        tail = f"{done:,}/{total:,}" if count else f"{min(100, done * 100 // total)}%"
+        self._live(f"{label} {bar} {tail}")
 
-    def progress_clear(self):
+    def status(self, text):
+        """what's happening right now, for steps without a count"""
         if not self.quiet and self.tty:
-            print("\r" + " " * 70 + "\r", end="", file=self.out, flush=True)
+            self._live(self.c(text + "…", DIM))
+
+    def step(self, text):
+        """a finished step: clears the live line and leaves a check mark"""
+        if self.quiet or not self.tty:
+            return
+        with self._lock:
+            self._text = None
+            print("\r\033[K" if self.color else "\r" + " " * 78 + "\r", end="", file=self.out)
+            print("  " + self.c("✓" if self.blocks else "+", RED) + " " + text, file=self.out, flush=True)
+
+    def _live(self, text):
+        # the live line is redrawn by a ticker thread, so a spinner keeps moving between updates
+        with self._lock:
+            if self._text is None:
+                self._since = time.time()
+            self._text = text
+            self._draw()
+        if self._ticker is None:
+            self._ticker = threading.Thread(target=self._tick, daemon=True)
+            self._ticker.start()
+
+    def _draw(self):
+        if self._text is None:
+            return
+        spin = SPINNER[int(time.time() * 10) % len(SPINNER)] if self.blocks else "|/-\\"[int(time.time() * 10) % 4]
+        secs = time.time() - self._since
+        clock = self.c(f" {secs:.0f}s", DIM) if secs >= 2 else ""
+        line = f"  {self.c(spin, RED)} {self._text}{clock}"
+        print("\r\033[K" + line if self.color else "\r" + line.ljust(78), end="", file=self.out, flush=True)
+
+    def _tick(self):
+        while True:
+            time.sleep(0.1)
+            with self._lock:
+                self._draw()
 
     # ------------------------------------------------------------------ receipt
 
@@ -89,8 +129,6 @@ class Term:
             gap = max(1, W - len(l) - len(r))
             self.say("  " + self.c(l + " " * gap + r, rgb, bold), d)
 
-        if not self.quiet:
-            self.say()
         if self.quiet:
             self.say(f"{s.get('label')}: {s['active_hours']:,}h · {s['sessions']:,} sessions · {fmt_big(s['tokens']['total'])} tokens")
             if index:

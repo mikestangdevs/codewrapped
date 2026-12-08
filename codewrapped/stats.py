@@ -300,10 +300,14 @@ def collect(only=None, use_cache=True, progress=True):
     for uid, e in archive.items():  # gone from disk: keep what we read before
         if uid not in seen and e[2] in selected:
             states.append(e[1]); fresh[uid] = e
+    backfill = int("claude-backfill" in selected)
     if todo:
         workers = max(1, (os.cpu_count() or 2) - 1)
         # biggest files first so one huge log doesn't start last
         todo.sort(key=lambda j: -sum(x[0] for x in j[2][1] if x) if j[0] == "unit" else 0)
+        # progress is measured in bytes, so one huge log doesn't stall the bar near the end
+        weight = lambda kind, job: max(1 << 20, sum(x[0] for x in job[1] if x)) if kind == "unit" else 1 << 20
+        total = sum(weight(kind, job) for kind, _, job in todo) + backfill * (1 << 20)
         done = 0
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as ex:
             futs, src_of = {}, {}
@@ -318,11 +322,11 @@ def collect(only=None, use_cache=True, progress=True):
                 states.append(st)
                 if kind == "unit":
                     fresh[job[0]] = (job[1], st, src_of[job[0]])
-                done += 1
+                done += weight(kind, job)
                 if callable(progress):
-                    progress(done, len(todo))
+                    progress(done, total)
                 elif progress and sys.stderr.isatty():
-                    print(f"\rreading logs {done}/{len(todo)}", end="", file=sys.stderr, flush=True)
+                    print(f"\rreading logs {done * 100 // total}%", end="", file=sys.stderr, flush=True)
         if progress is True and sys.stderr.isatty():
             print("\r" + " " * 40 + "\r", end="", file=sys.stderr)
     if "claude-backfill" in selected:
@@ -335,6 +339,8 @@ def collect(only=None, use_cache=True, progress=True):
         except Exception as e:
             print(f"codewrapped: skipped claude history: {e!r}", file=sys.stderr)
         states.append(c.finish())
+        if callable(progress):
+            progress(1, 1)
     # agents left out by --only keep their entries; older cache versions are folded in
     keep = {uid: e for uid, e in archive.items() if e[2] not in selected and uid not in fresh}
     out = {**keep, **fresh}
