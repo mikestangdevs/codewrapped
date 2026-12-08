@@ -7,7 +7,7 @@ Streak + busiest-day logic ported from gabriel-pineda/git-wrapped-api
 (src/pages/api/stats.ts, MIT).
 """
 import argparse, collections, concurrent.futures, datetime as dt, hashlib, json, os, pickle, re, sys
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import sources
 
 IDLE_CUT_S = 30 * 60
@@ -94,6 +94,18 @@ def parse_since(s, tz):
     if m:
         return now - dt.timedelta(days=int(m.group(1)))
     return dt.datetime.fromisoformat(s).replace(tzinfo=tz)
+
+
+def local_tz(name=None):
+    """an IANA zone by name, or the system's own; utc needs no zone database"""
+    if not name:
+        return dt.datetime.now().astimezone().tzinfo
+    if name.upper() in ("UTC", "Z", "GMT"):
+        return dt.timezone.utc
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        sys.exit(f"unknown time zone {name!r}" + (" (on windows: pip install tzdata)" if os.name == "nt" else ""))
 
 
 def year_bounds(year, tz):
@@ -493,7 +505,7 @@ def main(argv=None):
     ap.add_argument("--only", default=None, help="comma list of agents: " + ",".join(sources.SOURCES))
     ap.add_argument("--no-cache", action="store_true", help="re-read every log instead of reusing ~/.cache/codewrapped")
     a = ap.parse_args(argv)
-    tz = ZoneInfo(a.tz) if a.tz else dt.datetime.now().astimezone().tzinfo
+    tz = local_tz(a.tz)
     s = compute(parse_since(a.since, tz), tz, a.only.split(",") if a.only else None, not a.no_cache)
     s["label"] = since_label(a.since)
     json.dump(s, sys.stdout, indent=1)

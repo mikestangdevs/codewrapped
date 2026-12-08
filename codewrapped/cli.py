@@ -4,7 +4,6 @@ reads every coding agent's local history, writes a folder with your story page a
 card, and opens it in your browser. nothing leaves your machine.
 """
 import argparse, datetime as dt, json, os, sys
-from zoneinfo import ZoneInfo
 from . import __version__, card, roast, sources, stats, term, view
 
 
@@ -38,7 +37,7 @@ def main(argv=None):
     if a.from_json:
         s = json.load(open(a.from_json, encoding="utf-8"))
     else:
-        tz = ZoneInfo(a.tz) if a.tz else dt.datetime.now().astimezone().tzinfo
+        tz = stats.local_tz(a.tz)
         since = until = None
         if a.since:
             since, label, year = stats.parse_since(a.since, tz), stats.since_label(a.since), None
