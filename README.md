@@ -16,6 +16,13 @@ reads **claude code, codex, cursor, gemini cli, antigravity, opencode, hermes an
 uvx codewrapped-cli          # or: pipx run codewrapped-cli
 ```
 
+no uv or pipx? the install script uses whichever you have, or falls back to your own python. it installs nothing permanent ([read it first](site/install.sh)):
+
+```bash
+curl -fsSL https://codewrapped.ai/install.sh | sh          # macOS, Linux
+irm https://codewrapped.ai/install.ps1 | iex               # Windows PowerShell
+```
+
 or from source (python 3.9+, standard library only):
 
 ```bash
@@ -30,7 +37,7 @@ it reads this year's history, prints a receipt in your terminal, writes `./codew
 codewrapped --year 2025              # another year (default: this one)
 codewrapped --all                    # all time; or --since 7d / 365d / 2026-06-01
 codewrapped --size story             # PNG size: portrait 1080×1350 (default), square 1080×1080, story 1080×1920
-codewrapped --cards all              # PNGs for every card (default: receipt,badge,bingo,citation,review)
+codewrapped --cards receipt,badge     # PNGs for only some cards (default: all)
 codewrapped --only claude,codex      # read only some agents
 codewrapped --redact-projects        # keep project names off every card and out of --json
 codewrapped --serve                  # no screen (ssh, a server)? serve the page on :8765
@@ -42,12 +49,13 @@ PNGs need a chromium-family browser (chrome, chromium, edge or brave, or one ins
 
 ## the paperwork
 
-twelve forms, each in all three sizes:
+thirteen forms, each in all three sizes:
 
 | card | what it is |
 | --- | --- |
 | `receipt` | your year itemized: hours per agent, tokens, tool calls, a barcode of your days |
 | `badge` | "HELLO my name is": your developer personality (the night shift, the micromanager, the marathoner, ...) |
+| `leaderboard` | employee rankings on the break-room board: your agents ranked by hours |
 | `timecard` | punch time card: hours per agent per week, overtime circled |
 | `schedule` | weekly shift schedule: when you actually work, weekday × hour |
 | `certificate` | employee of the year: your top agent, signed "you (reluctantly)" |
@@ -114,10 +122,11 @@ ci runs the tests on macOS, Linux and Windows with python 3.9 and 3.13.
 | --- | --- |
 | `codewrapped/sources.py` | one reader per agent |
 | `codewrapped/stats.py` | collect, cache and summarize (`python3 -m codewrapped.stats` prints the json) |
-| `codewrapped/card.py`, `forms_a.py`, `forms_b.py` | the cards, as html |
+| `codewrapped/card.py`, `forms_a.py`, `forms_b.py`, `forms_c.py` | the cards, as html |
 | `codewrapped/view.py` | the card registry, the output folder, png rendering |
 | `codewrapped/roast.py`, `term.py`, `cli.py` | roasts, terminal output, the command |
 | `codewrapped/assets/` | the story page and the player it shares with the site |
+| `codewrapped/logos.py` | a small mark per agent, used on the cards and in the story |
 | `site/` | codewrapped.ai, a static page built from `site/fake.json` (made-up data) |
 
 **adding an agent**: write a reader in `sources.py` that calls `c.activity`, `c.response`, `c.tool`, `c.prompt` and `c.said` (see the existing ones), register it in `SOURCES` (or `UNITS` if its history is many files worth caching one by one), and add a fake history for it to `tests/test_smoke.py`.
@@ -126,7 +135,7 @@ ci runs the tests on macOS, Linux and Windows with python 3.9 and 3.13.
 
 ## credits
 
-streak and busiest-day logic is ported from [git-wrapped](https://github.com/gabriel-pineda/git-wrapped-api) (MIT, see `LICENSE-upstream-git-wrapped`), which was the inspiration. not affiliated with spotify or any agent vendor.
+streak and busiest-day logic is ported from [git-wrapped](https://github.com/gabriel-pineda/git-wrapped-api) (MIT, see `LICENSE-upstream-git-wrapped`), which was the inspiration. agent marks for claude, cursor, gemini and opencode are from [simple icons](https://simpleicons.org) (CC0); the trademarks belong to their owners. not affiliated with spotify or any agent vendor.
 
 ## license
 

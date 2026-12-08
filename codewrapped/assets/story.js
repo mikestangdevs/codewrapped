@@ -30,8 +30,24 @@ const CSS = `
 .shead b{font-family:var(--sans);font-weight:800;color:var(--paper);letter-spacing:-.02em;font-size:3.8cqw}
 .shead .paused{opacity:0;transition:opacity .2s;letter-spacing:.12em}
 .screen.is-paused .shead .paused{opacity:1}
-.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
-.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(.965);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.mark{display:inline-grid;place-items:center;flex:none;width:1.3em;height:1.3em;vertical-align:-.25em;margin-right:.45em} /* logos are complete square tiles */
+.mark svg{width:100%;height:100%;display:block}
+.mark.fb{border-radius:50%;font-family:var(--sans);font-weight:800;font-size:.72em;color:#161514;background:var(--paper)}
+.slide .lb{list-style:none;position:absolute;left:6cqw;right:6cqw;top:41%;z-index:2;pointer-events:none}
+.slide .lb li{display:grid;grid-template-columns:7cqw 8.5cqw 1fr auto;align-items:center;gap:2.2cqw;padding:2.3cqw 2.4cqw;margin-bottom:1.6cqw;border-radius:2.6cqw;
+  background:rgba(244,240,230,.05);border:1px solid var(--line);opacity:0;transform:translateY(10cqw);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.9,.25,1.15)}
+.slide.on .lb li{opacity:1;transform:none;transition-delay:calc(var(--d) * 110ms + 250ms)}
+.slide .lb .rk{font-family:var(--sans);font-weight:800;font-size:5.2cqw;color:var(--faint);text-align:center}
+.slide .lb .mark{width:8.5cqw;height:8.5cqw;margin:0;font-size:5cqw}
+.slide .lb .nm{font-size:4cqw;color:var(--paper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slide .lb .nm small{display:block;font-size:2.9cqw;color:var(--faint);margin-top:.4cqw}
+.slide .lb .hr{font-family:var(--sans);font-weight:800;font-size:5.4cqw;letter-spacing:-.03em}
+.slide .lb .hr small{font-family:var(--mono);font-weight:400;font-size:2.8cqw;color:var(--faint);margin-left:.6cqw}
+.slide .lb li.first{background:rgba(217,54,43,.14);border-color:rgba(217,54,43,.55)}
+.slide .lb li.first .rk{color:var(--stamp)}
+.slide .lb li.first .crown{position:absolute;margin:-9cqw 0 0 -1cqw;font-size:4.6cqw;color:var(--stamp);transform:rotate(-14deg)}
 .slide canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .slide .copy{position:absolute;left:7cqw;right:7cqw;z-index:2;pointer-events:none}
 .slide .kick{font-size:3.4cqw;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp);font-weight:700}
@@ -41,7 +57,7 @@ const CSS = `
 .slide .note b{color:var(--paper);font-weight:600}
 .slide .card{position:absolute;inset:0;overflow:hidden;background:var(--desk)}
 .slide .card:after{content:"";position:absolute;left:0;right:0;top:0;height:17cqw;background:linear-gradient(rgba(22,21,20,.92),rgba(22,21,20,0));z-index:1}
-.slide .card iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.slide .card iframe{position:absolute;top:max(0px,calc((100% - 177.78cqw) / 2));left:0;border:0;transform-origin:0 0;pointer-events:none}
 .slide .tag{position:absolute;left:4.2cqw;bottom:4.2cqw;z-index:3;font-size:3cqw;color:var(--paper);background:rgba(22,21,20,.78);border:1px solid var(--line);padding:1cqw 2.4cqw;border-radius:99px;pointer-events:none}
 .slide .rows{position:absolute;left:7cqw;right:7cqw;top:43%;z-index:2;pointer-events:none}
 .slide .rows div{display:flex;justify-content:space-between;gap:3cqw;font-size:4.2cqw;height:10.6cqw;align-items:flex-start;color:var(--dim)}
@@ -61,7 +77,7 @@ const CSS = `
 .slide .why li:before{content:"— ";color:var(--stamp)}
 .slide .acts{display:flex;flex-wrap:wrap;gap:2.2cqw;margin-top:4cqw;pointer-events:auto}
 .slide .acts .pill{height:9.6cqw;font-size:3.4cqw;padding:0 4cqw}
-@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,.slide .lb li,.slide.on .lb li{transition:none;transform:none}}`;
 { // first in <head>, so each page's own CSS can override it
   const st = document.createElement("style"); st.textContent = CSS; document.head.prepend(st);
 }
@@ -111,6 +127,14 @@ function cards(F) {
     title: n => (meta[n] && meta[n][0]) || n.charAt(0).toUpperCase() + n.slice(1),
     caption: n => (meta[n] && meta[n][1]) || "another form, about you",
   };
+}
+
+/* ------------------------------------------------------------------ agent marks: FILES.logos[id] is an SVG string the CLI
+   generated (trusted); anything missing gets a lettered circle */
+function agentMark(a, F) {
+  const logos = (F && F.logos) || {}, id = a && a.id, svg = id && typeof logos[id] === "string" ? logos[id] : "";
+  if (/^\s*<svg[\s>]/i.test(svg)) return `<i class="mark" aria-hidden="true">${svg}</i>`;
+  return `<i class="mark fb" aria-hidden="true">${esc(String((a && a.name) || "?").trim().charAt(0).toUpperCase())}</i>`;
 }
 
 /* ------------------------------------------------------------------ scaled card iframes */
@@ -220,6 +244,17 @@ function masks(f) {
         o.fillStyle = G(.85); o.fillRect(-.6, 0, 1.2, w * .55); o.restore();
       });
     },
+    board(o, c, r, t) { // a break-room cork board with pinned notes
+      o.globalCompositeOperation = "lighter"; softDot(o, c * .5, r * .2, c * .6, .1); o.globalCompositeOperation = "source-over";
+      o.fillStyle = G(.22); o.fillRect(c * .14, r * .09, c * .72, r * .2);
+      for (let k = 0; k < 5; k++) {
+        const x = c * (.2 + k * .13), y = r * (.13 + (k % 2) * .05), sway = Math.sin(t * 1.4 + k) * .04;
+        o.save(); o.translate(x, y); o.rotate(sway + (k % 2 ? .06 : -.05));
+        o.fillStyle = G(.85); o.fillRect(0, 0, c * .09, c * .11);
+        o.fillStyle = k === 0 ? R(1) : G(.5); o.beginPath(); o.arc(c * .045, c * .012, Math.max(.8, c * .012), 0, 7); o.fill();
+        o.restore();
+      }
+    },
     clock(o, c, r, t, p) { // one bar per agent, filling up row by row
       const list = f.agents.slice(0, 5), mx = num(list[0] && list[0].hours) || 1, top0 = r * .43 + c * .062, rowH = c * .106;
       list.forEach((a, i) => {
@@ -279,6 +314,8 @@ function buildStory(S, F, opts = {}) {
   const finds = f.roasts.slice(0, 3).map(r => `<div><b${String(r[2]).length > 6 ? ' class="long"' : ""}>${esc(r[2])}</b><span>${esc(r[3])}</span></div>`).join("")
     || `<div><b>0</b><span>findings. Your logs are suspiciously clean.</span></div>`;
   const notesSub = f.noCount && !f.roasts.length ? `You told them <b>“no” ${commas(f.noCount)} times</b>.${f.rightCount ? ` They said <b>“You're absolutely right”</b> ${commas(f.rightCount)} times.` : ""}` : "";
+  const ranked = f.agents.slice(0, 6), n = ranked.length;
+  const board = ranked.map((a, i) => `<li class="${i ? "" : "first"}" style="--d:${n - 1 - i}"><span class="rk">${i ? i + 1 : `<span class="crown" aria-hidden="true">♛</span>1`}</span>${agentMark(a, F)}<span class="nm">${esc(a.name)}<small>${num(a.tokens) ? `${big(a.tokens)} tokens` : `${commas(a.sessions)} sessions`}</small></span><span class="hr">${hrs(a.hours)}<small>h</small></span></li>`).join("");
   const why = f.arch ? (f.arch.reasons || []).slice(0, 2).map(r => `<li>${esc(r)}</li>`).join("") : "";
   const card = (name, tag, dur = 6, ok = true) => ({ id: name, dur, card: name, title: C.title(name), tag, skip: !ok || !C.has.has(name) });
   const pages = [
@@ -287,7 +324,9 @@ function buildStory(S, F, opts = {}) {
     card("receipt", "the receipt", 6.5),
     { id: "personality", dur: 6.5, dots: "drum", title: "Your personality", skip: !f.arch, html: f.arch ? `<div class="copy drumroll" style="bottom:30cqw"><div class="mid">Your developer personality is…</div></div><div class="copy" style="bottom:10cqw"><div class="kick reveal">Your developer personality is</div><div class="big reveal" style="font-size:11cqw">${esc(f.arch.name)}</div><div class="note reveal">${esc(f.arch.tagline || "")}</div>${why ? `<ul class="why reveal">${why}</ul>` : ""}</div>` : "" },
     card("badge", "hello, my name is"),
-    { id: "who", dur: 5.5, dots: "clock", title: "Who clocked in", skip: !f.agents.length, html: `<div class="copy" style="top:19cqw"><div class="kick">Who clocked in</div><div class="mid">${whoHead}</div></div><div class="rows">${f.agents.slice(0, 5).map(a => `<div><span>${esc(a.name)}</span><b>${hrs(a.hours)} h</b></div>`).join("")}</div>` },
+    { id: "who", dur: 5.5, dots: "clock", title: "Who clocked in", skip: !f.agents.length, html: `<div class="copy" style="top:19cqw"><div class="kick">Who clocked in</div><div class="mid">${whoHead}</div></div><div class="rows">${f.agents.slice(0, 5).map(a => `<div><span>${agentMark(a, F)}${esc(a.name)}</span><b>${hrs(a.hours)} h</b></div>`).join("")}</div>` },
+    { id: "leaderboard", dur: 6.5, title: "The leaderboard", skip: f.agents.length < 2, html: `<div class="copy" style="top:19cqw"><div class="kick">The leaderboard</div><div class="mid">Employee of the month: ${top ? esc(top.name) : ""}.</div></div><ol class="lb">${board}</ol>` },
+    card("leaderboard", "employee rankings"),
     card("timecard", "the time card"),
     card("schedule", "the shift schedule", 6, Array.isArray((S || {}).week_hours)),
     { id: "model", dur: 5, dots: "model", title: "Model of the year", skip: !m0, html: m0 ? `<div class="copy" style="bottom:12cqw"><div class="kick">Model of the year</div><div class="big">${esc(prettyModel(m0[0]))}</div><div class="note"><b>${big(m0[1])} responses.</b>${runnerUp}</div></div>` : "" },
@@ -301,13 +340,15 @@ function buildStory(S, F, opts = {}) {
     card("casefiles", "the case files"),
     card("review", "the performance review", 7),
   ];
-  if (opts.share) pages.push({ id: "share", dur: 0, dots: "share", title: "Share", html: opts.share });
+  if (opts.share) pages.push({ id: "share", dur: 0, title: "Share", html: opts.share });
   return pages.filter(p => !p.skip);
 }
 
 /* ------------------------------------------------------------------ the player
-   screen: a .screen holding .bars; pages from buildStory(). o.playable plays only the first N pages,
-   then o.teaser (a ready-made .slide element) closes the story and the rest show as locked bars. */
+   screen: a .screen holding .bars, any size (type scales with the screen's width); pages from buildStory().
+   o.playable plays only the first N pages, then o.teaser (a ready-made .slide element) closes the story
+   and the rest show as locked bars. o.onChange(index, slide) fires on every page; o.active() can veto
+   the arrow keys (say, while an overlay is open). Returns {go, slides, current, pause(on)}. */
 function mountPlayer(screen, pages, o = {}) {
   const f = o.facts || facts(o.stats), M = masks(f);
   const bars = screen.querySelector(".bars");
@@ -315,6 +356,7 @@ function mountPlayer(screen, pages, o = {}) {
   const slides = play.map((d, i) => {
     const s = document.createElement("div");
     s.className = "slide"; s.dataset.dur = d.dur; s.dataset.id = d.id;
+    if (d.card) s.dataset.card = d.card;
     s.setAttribute("role", "group"); s.setAttribute("aria-label", `Page ${i + 1} of ${pages.length}: ${d.title}`);
     if (d.dots) s.appendChild(document.createElement("canvas"));
     if (d.card) {
@@ -335,7 +377,7 @@ function mountPlayer(screen, pages, o = {}) {
   }
   const fills = [...bars.querySelectorAll("i")], last = slides.length - 1, REVEAL_AT = 1800;
   const want = params.get("slide"), frozen = params.has("slide"), speed = Math.max(.1, +params.get("speed") || 1);
-  let cur = 0, elapsed = 0, held = false, hovered = false, inView = false, paused = false, lastTs = 0, downAt = 0, holdTimer = 0;
+  let cur = 0, elapsed = 0, held = false, hovered = false, inView = false, paused = false, lastTs = 0, downAt = 0, holdTimer = 0, ext = false;
 
   const dur = i => (+slides[i].dataset.dur || 0) * 1000;
   function go(i, t0 = 0) {
@@ -349,8 +391,8 @@ function mountPlayer(screen, pages, o = {}) {
     if (o.onChange) o.onChange(cur, s);
   }
   function setPaused() {
-    paused = held || hovered || frozen || !inView;
-    screen.classList.toggle("is-paused", (held || hovered) && !frozen);
+    paused = held || hovered || ext || frozen || !inView;
+    screen.classList.toggle("is-paused", (held || hovered || ext) && !frozen);
     screen.dataset.state = paused ? (inView ? "paused" : "offscreen") : "playing"; // test hook
   }
   function step(ts) {
@@ -375,6 +417,7 @@ function mountPlayer(screen, pages, o = {}) {
   });
   screen.addEventListener("pointerdown", ev => {
     if (ev.target.closest("button,a,code")) return;
+    if (ext) { ext = false; setPaused(); } // any touch picks the story back up
     downAt = performance.now(); holdTimer = setTimeout(() => { held = true; setPaused(); }, 220);
   });
   const release = () => { clearTimeout(holdTimer); setTimeout(() => { held = false; setPaused(); }, 0); };
@@ -384,7 +427,7 @@ function mountPlayer(screen, pages, o = {}) {
     screen.addEventListener("mouseleave", () => { hovered = false; setPaused(); });
   }
   addEventListener("keydown", ev => {
-    if (!inView || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (!inView || ev.metaKey || ev.ctrlKey || ev.altKey || (o.active && !o.active())) return;
     if (ev.key === "ArrowRight") { go(cur + 1); ev.preventDefault(); }
     else if (ev.key === "ArrowLeft") { go(cur - 1); ev.preventDefault(); }
     else if (ev.key === " " && document.activeElement === screen) { held = !held; setPaused(); ev.preventDefault(); }
@@ -396,7 +439,10 @@ function mountPlayer(screen, pages, o = {}) {
   const start = want === "last" || want === "teaser" ? last : Math.min(last, Math.max(0, (+want || 1) - 1));
   go(start, frozen ? 2600 : 0); setPaused();
   requestAnimationFrame(tick);
-  return { go, slides, get current() { return cur; } };
+  return {
+    go, slides, get current() { return cur; },
+    pause(on = true) { ext = on; setPaused(); }, // e.g. while a share window or the gallery is open
+  };
 }
 
 /* ------------------------------------------------------------------ the desk scene: built around the phone, which stands on a
@@ -521,5 +567,5 @@ function desk(C, phoneEl, o = {}) {
   else requestAnimationFrame(function loop(ts) { if (visible && ts - last > 33) { last = ts; frame(now()); } requestAnimationFrame(loop); });
 }
 
-window.CW = { facts, cards, buildStory, mountPlayer, desk, mountFrame, halftone, prettyModel, fmt: { num, big, commas, hrs, esc, word }, reduce, params };
+window.CW = { facts, cards, buildStory, mountPlayer, desk, mountFrame, halftone, prettyModel, agentMark, fmt: { num, big, commas, hrs, esc, word }, reduce, params };
 })();

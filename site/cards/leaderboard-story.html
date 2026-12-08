@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.board{position:absolute;inset:0;background:#b88a57;
+ background-image:radial-gradient(circle at 20% 30%,rgba(0,0,0,.12) 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.12) 1.5px,transparent 2px),
+ radial-gradient(circle at 40% 80%,rgba(0,0,0,.1) 1px,transparent 1.5px);background-size:9px 9px,13px 13px,7px 7px;
+ box-shadow:inset 0 0 0 26px #9c7142,inset 0 0 60px rgba(0,0,0,.35)}
+.sheet{position:absolute;left:70px;right:70px;top:150px;bottom:150px;
+ background:#f4f0e6;transform:rotate(-.8deg);box-shadow:0 18px 30px rgba(0,0,0,.35);padding:59px 49px 32px;
+ display:flex;flex-direction:column;font-size:27px}
+.pin{position:absolute;top:18px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7a6e,#d9362b 60%,#8f1f17);
+ box-shadow:2px 4px 4px rgba(0,0,0,.35)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d1c1a;padding-bottom:14px}
+.k{font:600 17px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:3px;color:#d9362b}
+h1{font:900 68px/1 "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-2px;margin-top:8px}
+.by{font:500 17px/1.4 "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#6f6a60;text-align:right;text-transform:uppercase}
+.rows{flex:1;display:flex;flex-direction:column;justify-content:flex-start;margin-top:11px}
+.row{display:grid;grid-template-columns:43px 70px 1fr auto;align-items:center;gap:19px;
+ height:136px;border-bottom:1.5px dashed #cfc7b4}
+.rk{font:900 40px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;color:#6f6a60;text-align:center}
+.first .rk{color:#d9362b}
+.lg svg{display:block}
+.who{min-width:0}
+.who b{font:800 31px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-.5px;white-space:nowrap}
+.star{font-style:normal;color:#d9362b;margin-left:10px}
+.who span{display:block;font:500 16px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#6f6a60;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:11px;background:#e6dfcf;border-radius:3px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:#1d1c1a}
+.first .bar i{background:#d9362b}
+.hrs{font:900 46px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-1px;text-align:right;min-width:92px}
+.hrs small{font-size:.5em;color:#6f6a60;margin-left:2px}
+.empty{margin:auto;text-align:center;font:700 32px/1.4 "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;color:#6f6a60}
+.ft{display:flex;justify-content:space-between;gap:20px;border-top:1.5px solid #1d1c1a;padding-top:14px;
+ font:500 16px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#6f6a60;letter-spacing:1px}
+.ft span:last-child{color:#1d1c1a;font-weight:700}
+</style></head><body>
+<div class="board"><div class="sheet">
+ <i class="pin" style="left:8%"></i><i class="pin" style="right:8%"></i>
+ <div class="hd"><div><div class="k">BREAK ROOM · 2026</div><h1>Employee rankings</h1></div>
+  <div class="by">by hours<br>on the clock</div></div>
+ <div class="rows"><div class="row first">
+  <div class="rk">1</div>
+  <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="62.099999999999994" height="62.099999999999994" role="img" aria-label="Claude Code"><rect x="1" y="1" width="46" height="46" rx="12" fill="#d97757"/><path transform="translate(11 11) scale(1.0833)" fill="#ffffff" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></div>
+  <div class="who"><b>Claude Code<i class="star">★</i></b>
+   <div class="bar"><i style="width:100.0%"></i></div>
+   <span>33.8B tokens · 732 sessions · 162K tool calls</span></div>
+  <div class="hrs">563<small>h</small></div>
+</div><div class="row">
+  <div class="rk">2</div>
+  <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="62.099999999999994" height="62.099999999999994" role="img" aria-label="Codex"><rect x="1" y="1" width="46" height="46" rx="12" fill="#f4f0e6" stroke="#2a2722" stroke-width="2"/><text x="24" y="25" text-anchor="middle" dominant-baseline="central" fill="#111111" font-family="Helvetica Neue,Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="-1">Cx</text></svg></div>
+  <div class="who"><b>Codex</b>
+   <div class="bar"><i style="width:17.2%"></i></div>
+   <span>13.0B tokens · 126 sessions · 62.3K tool calls</span></div>
+  <div class="hrs">96.6<small>h</small></div>
+</div><div class="row">
+  <div class="rk">3</div>
+  <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="62.099999999999994" height="62.099999999999994" role="img" aria-label="Cursor"><rect x="1" y="1" width="46" height="46" rx="12" fill="#111111"/><path transform="translate(11 11) scale(1.0833)" fill="#f4f0e6" d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg></div>
+  <div class="who"><b>Cursor</b>
+   <div class="bar"><i style="width:4.8%"></i></div>
+   <span>7.80B tokens · 36 sessions · 37.4K tool calls</span></div>
+  <div class="hrs">27.0<small>h</small></div>
+</div><div class="row">
+  <div class="rk">4</div>
+  <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="62.099999999999994" height="62.099999999999994" role="img" aria-label="Grok"><rect x="1" y="1" width="46" height="46" rx="12" fill="#000000"/><text x="24" y="25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Helvetica Neue,Arial,sans-serif" font-weight="800" font-size="22" letter-spacing="-1">Gk</text></svg></div>
+  <div class="who"><b>Grok</b>
+   <div class="bar"><i style="width:3.0%"></i></div>
+   <span>4.55B tokens · 12 sessions · 21.8K tool calls</span></div>
+  <div class="hrs">8.6<small>h</small></div>
+</div><div class="row">
+  <div class="rk">5</div>
+  <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="62.099999999999994" height="62.099999999999994" role="img" aria-label="OpenCode"><rect x="1" y="1" width="46" height="46" rx="12" fill="#f4f0e6" stroke="#2a2722" stroke-width="2"/><path transform="translate(11 11) scale(1.0833)" fill="#111111" d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></svg></div>
+  <div class="who"><b>OpenCode</b>
+   <div class="bar"><i style="width:3.0%"></i></div>
+   <span>3.25B tokens · 6 sessions · 15.6K tool calls</span></div>
+  <div class="hrs">4.2<small>h</small></div>
+</div><div class="row">
+  <div class="rk">6</div>
+  <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="62.099999999999994" height="62.099999999999994" role="img" aria-label="Gemini CLI"><rect x="1" y="1" width="46" height="46" rx="12" fill="#1b1b1f"/><path transform="translate(11 11) scale(1.0833)" fill="#8ab4f8" d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg></div>
+  <div class="who"><b>Gemini CLI</b>
+   <div class="bar"><i style="width:3.0%"></i></div>
+   <span>2.60B tokens · 4 sessions · 12.5K tool calls</span></div>
+  <div class="hrs">2.7<small>h</small></div>
+</div></div>
+ <div class="stamp" style="left:440px;top:176px;transform:rotate(-8deg);font-size:26px">top performer</div>
+ <div class="ft"><span>Ranked by hours on the clock. Ties broken by vibes.</span><span>codewrapped.ai</span></div>
+</div></div></body></html>

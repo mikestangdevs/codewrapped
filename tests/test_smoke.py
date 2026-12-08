@@ -178,8 +178,10 @@ class Smoke(unittest.TestCase):
             page = read(os.path.join(out, "index.html"))
             self.assertNotIn("/*__STATS__*/null", page)
             self.assertNotIn("/*__FILES__*/null", page)
+            sys.path.insert(0, ROOT)
+            from codewrapped import card, view
             cards = os.listdir(os.path.join(out, "cards"))
-            self.assertEqual(len(cards), 36, cards)
+            self.assertEqual(len(cards), len(view.CARDS) * len(card.SIZES), cards)
 
             # a second run is served from the cache and agrees
             r2 = subprocess.run([sys.executable, "-m", "codewrapped", "--year", "2026", "--no-open", "--no-png",

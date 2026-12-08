@@ -5,7 +5,7 @@
 <out>/png/<card>-<size>.png       pngs for one size (needs a chromium-family browser)
 """
 import concurrent.futures, functools, http.server, json, os, pathlib, socketserver, sys, webbrowser
-from . import card, roast
+from . import card, logos, roast
 
 # file name -> how the renderer makes it
 CARDS = {
@@ -15,20 +15,21 @@ CARDS = {
     "review": lambda s, size, demo, redact: card.roast_html(s, size, demo, redact),
 }
 # the other forms live in their own modules; each exposes CARDS = {name: fn(s, size, demo, redact)}
-for _mod in ("forms_a", "forms_b"):
+for _mod in ("forms_a", "forms_b", "forms_c"):
     try:
         CARDS.update(__import__(f"{__package__}.{_mod}", fromlist=["CARDS"]).CARDS)
     except ImportError:
         pass
 # story order: who you are, what you spent, when, who did it, then the paperwork piles up
-ORDER = ["receipt", "badge", "timecard", "schedule", "certificate", "models", "bingo",
+ORDER = ["receipt", "badge", "leaderboard", "timecard", "schedule", "certificate", "models", "bingo",
          "citation", "invoice", "casefiles", "incident", "review"]
 CARDS = {k: CARDS[k] for k in ORDER if k in CARDS} | {k: v for k, v in CARDS.items() if k not in ORDER}
-DEFAULT_PNGS = "receipt,badge,bingo,citation,review"
+DEFAULT_PNGS = "all"  # every card slide in the story can then be saved
 # title and one-line caption for each card, shown by the wrap page and the site
 CARD_META = {
     "receipt": ("The receipt", "hours, tokens, the damage"),
     "badge": ("Hello, my name is", "your developer personality, on a sticker"),
+    "leaderboard": ("The leaderboard", "your agents, ranked by hours on the clock"),
     "timecard": ("The time card", "which agent worked when"),
     "schedule": ("The shift schedule", "when you actually work, hour by hour"),
     "certificate": ("Employee of the year", "your favorite agent, framed"),
@@ -88,7 +89,8 @@ def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=
     except ImportError:
         pass
     tpl = open(TEMPLATE, encoding="utf-8").read()
-    files = {"png": made, "size": size, "cards": list(CARDS), "meta": {k: CARD_META.get(k) for k in CARDS}}
+    files = {"png": made, "size": size, "cards": list(CARDS), "meta": {k: CARD_META.get(k) for k in CARDS},
+             "logos": logos.all_svgs()}
     html = tpl.replace("/*__STATS__*/null", inline_json(page)).replace("/*__FILES__*/null", inline_json(files))
     if "/*__STORY_JS__*/" in html:  # the player shared with the site, inlined so the page stays one file
         html = html.replace("/*__STORY_JS__*/", open(STORY_JS, encoding="utf-8").read().replace("</script", "<\\/script"))

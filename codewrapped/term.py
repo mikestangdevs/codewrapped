@@ -79,7 +79,7 @@ class Term:
 
     # ------------------------------------------------------------------ receipt
 
-    def receipt(self, s, fmt_big, fmt_hours, roast_line=None, index=None, pngs=(), persona=None):
+    def receipt(self, s, fmt_big, fmt_hours, roast_line=None, index=None, pngs=None, persona=None):
         W = 34
         d = 0.025  # seconds per printed line: a receipt printer, not a slideshow
         rule = self.c(("─" if self.blocks else "-") * W, DIM)
@@ -119,8 +119,9 @@ class Term:
             for line in _wrap(f'"{roast_line}"', W + 12):
                 self.say("  " + self.c(line, DIM), d)
         self.say()
-        for p in pngs:
-            self.say("  " + self.c("png  ", DIM) + p)
+        if pngs:
+            n, folder = pngs
+            self.say("  " + self.c(f"{n} PNG{'s' if n != 1 else ''}  ", DIM) + folder + os.sep)
         if index:
             self.say("  " + self.c("→ ", RED) + self.c("your wrap: ", PAPER) + index)
 

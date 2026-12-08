@@ -4,160 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Your codewrapped</title>
-<meta name="theme-color" content="#161514">
+<meta name="theme-color" content="#0f0e0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23161514%22/%3E%3Cpath%20d%3D%22M8%205h16v21l-2-1.6-2%201.6-2-1.6-2%201.6-2-1.6-2%201.6-2-1.6-2%201.6z%22%20fill%3D%22%23f4f0e6%22/%3E%3Cpath%20d%3D%22M11%2010h10M11%2013.5h10M11%2017h6%22%20stroke%3D%22%23161514%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2218%22%20r%3D%223%22%20fill%3D%22%23d9362b%22/%3E%3C/svg%3E">
 <!-- generated locally by codewrapped from your own logs. nothing here was uploaded. -->
 <style>
 :root{
-  --desk:#161514;--paper:#f4f0e6;--card:#efe5cc;--ink:#1d1c1a;--muted:#6f6a60;--rule:#cfc7b4;--stamp:#d9362b;
+  --desk:#161514;--paper:#f4f0e6;--ink:#1d1c1a;--muted:#6f6a60;--stamp:#d9362b;--tone:#3a1d18;
   --dim:rgba(244,240,230,.64);--faint:rgba(244,240,230,.4);--line:rgba(244,240,230,.12);
   --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,"DejaVu Sans Mono",Consolas,monospace;
   --sans:"Helvetica Neue","SF Pro Display",Inter,-apple-system,Arial,sans-serif;
+  --bar:64px;
+  /* the story: 9:16 at (nearly) full height on desktop, the reply bar below it */
+  --sw:min(calc((100dvh - var(--bar) - 40px) * 9 / 16),calc(100vw - 32px));
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--desk);color:var(--paper);font-family:var(--mono);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-button{font:inherit;color:inherit}
-::selection{background:var(--stamp);color:var(--paper)}
+html,body{height:100%;overflow:hidden;background:#0f0e0d;color:var(--paper);font-family:var(--mono);-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--stamp);outline-offset:3px}
-.h{font-family:var(--sans);font-weight:800;letter-spacing:-.035em;line-height:.95}
-.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--stamp);font-weight:700}
-.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
 
-/* ---------------------------------------------------------------- hero */
-.hero{position:relative;height:100vh;height:100svh;min-height:680px;overflow:hidden;background:radial-gradient(60% 55% at 50% 45%,#1d1b18 0%,#121110 70%)}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
-.chrome{position:absolute;z-index:3}
-.top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 28px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--sans);font-weight:800;font-size:19px;letter-spacing:-.02em}
-.logo small{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--faint);letter-spacing:0;margin-left:6px}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,240,230,.22);
-  background:rgba(22,21,20,.45);text-decoration:none;font-size:13px;color:var(--paper);transition:background .2s,border-color .2s;cursor:pointer;white-space:nowrap}
-.pill:hover{background:rgba(244,240,230,.1);border-color:rgba(244,240,230,.4)}
-.pill.solid{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
-.pill.solid:hover{background:#fff}
-.side{top:43%;transform:translateY(-50%);width:300px}
-.side.left{left:32px}
-.side.right{right:32px}
-.side .h{font-size:clamp(34px,3.3vw,48px);margin:14px 0 14px}
-.side p{color:var(--dim);font-size:14px}
-.facts{list-style:none;margin-top:22px;border-top:1px solid var(--line);font-size:13px}
-.facts li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--dim)}
-.facts li b{color:var(--paper);font-weight:600}
-.shares{display:grid;gap:10px;margin-top:16px}
-.shares .pill{width:100%;justify-content:space-between}
-.dl{list-style:none;margin-top:18px;font-size:13px}
-.dl li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
-.dl a{color:var(--paper)}
-.dl span{color:var(--faint)}
-.muted{color:var(--faint);font-size:12.5px;margin-top:14px}
-.muted code{color:var(--dim)}
+/* backdrop: the current page's colour, blurred, with a soft dot field */
+.backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.backdrop .blob{position:absolute;left:50%;top:48%;width:min(90vw,1100px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--tone);filter:blur(110px);opacity:.75;transition:background-color .8s ease}
+.backdrop .dots{position:absolute;inset:0;background:radial-gradient(circle,rgba(244,240,230,.14) 1.1px,transparent 1.6px) 0 0/14px 14px;
+  -webkit-mask:radial-gradient(60% 70% at 50% 50%,#000 20%,transparent 75%);mask:radial-gradient(60% 70% at 50% 50%,#000 20%,transparent 75%)}
+.brand{position:fixed;top:20px;left:24px;z-index:5;display:flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:800;font-size:17px;letter-spacing:-.02em;text-decoration:none}
+.brand small{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--faint);letter-spacing:0}
 
-.hero-phone{position:absolute;z-index:3;left:50%;top:47%;transform:translate(-50%,-50%)}
+/* the frame: a 9:16 story with the reply bar under it, like a story on the web */
+.stage-wrap{position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:center}
+.stage{--pw:var(--sw);position:relative;width:var(--sw)}
+.frame{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#0b0a09;box-shadow:0 0 0 1px rgba(244,240,230,.09),0 40px 90px -30px rgba(0,0,0,.9)}
+.stage .screen{width:100%;height:auto;aspect-ratio:9/16;border-radius:0;box-shadow:none}
+.arrow{position:absolute;top:calc(50% - var(--bar) / 2);transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(244,240,230,.88);color:var(--ink);
+  cursor:pointer;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4);transition:opacity .2s,transform .2s}
+.arrow:hover{transform:translateY(-50%) scale(1.06)}
+.arrow:disabled{opacity:0;pointer-events:none}
+.arrow.prev{right:calc(100% + 24px)}
+.arrow.next{left:calc(100% + 24px)}
 
-/* ---------------------------------------------------------------- cards picker */
-.sec{padding:110px 0;position:relative}
-.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:40px}
-.sec-head .h{font-size:clamp(44px,6vw,84px);margin-top:14px}
-.sec-head p{max-width:380px;color:var(--dim)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.tab{height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,240,230,.22);background:transparent;cursor:pointer;font-size:13px;display:inline-flex;gap:8px;align-items:center}
-.tab small{color:var(--faint);font-size:12px}
+/* header: avatar, name, time, like a story */
+.shead.ig{top:6.4cqw;left:3.6cqw;right:2.4cqw;justify-content:flex-start;gap:2.2cqw;font-size:3.4cqw}
+.shead.ig .av{width:8.6cqw;height:8.6cqw;border-radius:50%;padding:.55cqw;background:conic-gradient(from 200deg,#d9362b,#f08a5d,#d9362b);flex:none}
+.shead.ig .av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#161514;border:.5cqw solid #0b0a09}
+.shead.ig .av svg{width:62%;height:62%}
+.shead.ig b{font-size:3.7cqw}
+.shead.ig time{color:var(--faint)}
+.shead.ig .paused{margin-left:auto;font-size:3cqw}
+.shead.ig .x{pointer-events:auto;margin-left:1.5cqw;width:8cqw;height:8cqw;border:0;background:none;color:var(--paper);font-size:5.4cqw;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.shead.ig .x:hover{background:rgba(244,240,230,.1)}
+.screen:not(.is-paused) .shead.ig .paused{opacity:0}
+.screen .slide .tag{bottom:3.2cqw}
+
+/* reply bar */
+.reply{position:relative;display:flex;align-items:center;gap:8px;height:var(--bar);padding:0 12px;background:#0b0a09}
+.pill{flex:1;min-width:0;height:42px;border-radius:999px;border:1px solid rgba(244,240,230,.32);background:transparent;color:var(--paper);text-align:left;padding:0 16px;font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill:hover{border-color:rgba(244,240,230,.6)}
+.pill span{color:var(--faint)}
+.ib{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--paper);display:grid;place-items:center;cursor:pointer;text-decoration:none;transition:background .2s,opacity .2s}
+.ib:hover{background:rgba(244,240,230,.1)}
+.ib svg{width:21px;height:21px}
+.ib[aria-disabled="true"]{opacity:.28;pointer-events:none}
+.menu{position:absolute;left:10px;right:10px;bottom:calc(var(--bar) - 4px);z-index:8;background:#1d1b19;border:1px solid var(--line);border-radius:16px;padding:6px;
+  box-shadow:0 -20px 50px rgba(0,0,0,.6);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu a,.menu button{display:flex;width:100%;align-items:center;gap:12px;padding:12px 12px;border:0;background:none;border-radius:10px;font-size:13.5px;text-decoration:none;cursor:pointer;text-align:left}
+.menu a:hover,.menu button:hover{background:rgba(244,240,230,.07)}
+.menu svg{width:19px;height:19px;flex:none}
+.menu small{margin-left:auto;color:var(--faint);font-size:11.5px}
+.menu [aria-disabled="true"]{opacity:.35;pointer-events:none}
+
+/* the share page */
+.wrapup{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:18cqw 7cqw 7cqw}
+.wrapup .kick{font-size:3.4cqw;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp);font-weight:700}
+.wrapup .big{font-family:var(--sans);font-weight:800;letter-spacing:-.045em;line-height:.92;font-size:12.5cqw;margin-top:2cqw}
+.wrapup .arch{font-size:3.6cqw;color:var(--dim);margin-top:2.6cqw}
+.wrapup .arch b{color:var(--paper);font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:5cqw;border-top:1px solid var(--line)}
+.stats div{padding:2.6cqw 0;border-bottom:1px solid var(--line)}
+.stats div:nth-child(odd){padding-right:3cqw;border-right:1px solid var(--line)}
+.stats div:nth-child(even){padding-left:4cqw}
+.stats b{display:block;font-family:var(--sans);font-weight:800;font-size:7.4cqw;letter-spacing:-.03em;line-height:1}
+.stats span{font-size:3cqw;color:var(--faint)}
+.wrapup .posts{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-top:5cqw}
+.wrapup .btn{height:11.4cqw;border-radius:99px;border:1px solid rgba(244,240,230,.24);background:rgba(22,21,20,.4);display:flex;align-items:center;justify-content:center;gap:1.6cqw;
+  font-size:3.6cqw;text-decoration:none;cursor:pointer}
+.wrapup .btn.solid{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:700}
+.wrapup .btn.wide{grid-column:1/-1}
+.wrapup .crew{display:flex;flex-wrap:wrap;gap:1.6cqw 3.2cqw;margin-top:3.4cqw;font-size:3.2cqw;color:var(--dim)}
+.wrapup .crew span{display:inline-flex;align-items:center}
+.wrapup .crew .mark{width:5.6cqw;height:5.6cqw;font-size:3.4cqw;margin-right:1.4cqw}
+.wrapup .more{display:flex;justify-content:space-between;gap:2cqw;margin-top:3.6cqw;font-size:3.3cqw}
+.wrapup .more button{background:none;border:0;cursor:pointer;color:var(--dim);text-decoration:underline;text-underline-offset:3px;padding:1cqw 0}
+.wrapup .more button:hover{color:var(--paper)}
+
+/* the gallery sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(12,11,10,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.sheet.open{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet-head{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px 24px;background:linear-gradient(rgba(12,11,10,.98),rgba(12,11,10,.85))}
+.sheet-head h2{font-family:var(--sans);font-weight:800;font-size:26px;letter-spacing:-.03em}
+.sheet-head h2 small{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--faint);letter-spacing:0;margin-left:8px}
+.tabs{display:flex;gap:6px}
+.tab{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,240,230,.22);background:transparent;cursor:pointer;font-size:12.5px}
+.tab small{color:var(--faint)}
 .tab[aria-selected="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
 .tab[aria-selected="true"] small{color:var(--muted)}
-.where{font-size:12.5px;color:var(--faint);margin-bottom:30px;min-height:20px}
-.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 22px;align-items:start}
+.close{width:40px;height:40px;border-radius:50%;border:1px solid rgba(244,240,230,.22);background:transparent;cursor:pointer;font-size:18px}
+.close:hover{background:rgba(244,240,230,.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px 20px;padding:12px 24px 60px;max-width:1280px;margin:0 auto}
 .tile{margin:0}
-.fit{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#100f0e;box-shadow:0 0 0 1px var(--line),0 30px 50px -24px rgba(0,0,0,.8)}
+.fit{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#100f0e;box-shadow:0 0 0 1px var(--line),0 24px 40px -22px rgba(0,0,0,.8)}
 .fit iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
-.tile figcaption{margin-top:14px;font-size:13px}
+.tile figcaption{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:12px;font-size:12.5px}
 .tile figcaption b{display:block;font-weight:600}
 .tile figcaption span{display:block;color:var(--faint);margin-top:2px}
+.tile .dl{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(244,240,230,.22);display:grid;place-items:center;text-decoration:none;font-size:15px}
+.tile .dl:hover{background:var(--paper);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(var(--bar) + 20px);transform:translate(-50%,10px);z-index:30;background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:99;background:#0f0e0d}
 
-footer{padding:60px 0 40px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
-footer b{color:var(--paper);font-weight:600}
-.empty{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--desk);z-index:99}
-
-@media (max-width:1279px),(max-height:699px){
-  .hero{height:auto;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:88px 24px 48px}
-  .side{position:relative;top:auto;transform:none;left:auto!important;right:auto!important;width:100%;max-width:520px;z-index:3}
-  .side.left{order:1;text-align:center}
-  .side.left .facts{display:none}
-  .hero-phone{position:relative;left:auto;top:auto;transform:none;order:2;margin:26px 0 64px;--pw:min(400px,calc(100vw - 32px),calc((100svh - 220px) * 9 / 16))}
-  .side.right{order:3}
-  .deck{grid-template-columns:repeat(var(--n,4),minmax(240px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;margin:0 -32px;padding-left:32px;padding-right:32px}
-  .tile{scroll-snap-align:start}
-  .sec-head{flex-direction:column;align-items:flex-start;gap:18px}
+/* phones and narrow windows: the story is the whole screen, the reply bar under it */
+@media (max-width:640px),(max-aspect-ratio:3/4){
+  :root{--bar:62px;--sw:100vw}
+  .brand,.arrow,.backdrop{display:none}
+  .stage,.frame{border-radius:0;height:100dvh}
+  .frame{display:flex;flex-direction:column;box-shadow:none}
+  .stage .screen{flex:1;aspect-ratio:auto;min-height:0}
+  .reply{flex:none;padding-bottom:env(safe-area-inset-bottom)}
 }
-@media (max-width:640px){
-  .wrap{padding:0 16px}
-  .top{padding:16px}
-  .logo small{display:none}
-  .hero{padding:76px 16px 40px}
-  .deck{grid-template-columns:repeat(var(--n,4),78%);margin:0 -16px;padding-left:16px;padding-right:16px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-}
+@media (prefers-reduced-motion:reduce){.backdrop .blob{transition:none}}
 </style>
 </head>
 <body>
 
-<header class="hero" id="top">
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div class="chrome top">
-    <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2h16v19l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" fill="#f4f0e6"/><path d="M8.5 7h9M8.5 10.5h9M8.5 14h5" stroke="#161514" stroke-width="1.6"/><circle cx="17.5" cy="14.5" r="2.4" fill="#d9362b"/></svg>codewrapped<small id="toplabel"></small></a>
-    <a class="pill" href="#cards">All the cards ↓</a>
-  </div>
+<div class="backdrop" aria-hidden="true"><i class="blob"></i><i class="dots"></i></div>
+<a class="brand" href="#" aria-label="codewrapped"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2h16v19l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" fill="#f4f0e6"/><path d="M8.5 7h9M8.5 10.5h9M8.5 14h5" stroke="#161514" stroke-width="1.6"/><circle cx="17.5" cy="14.5" r="2.4" fill="#d9362b"/></svg>codewrapped<small id="brandLabel"></small></a>
 
-  <div class="chrome side left">
-    <div class="kicker" id="kick">Your wrap</div>
-    <h1 class="h">Your wrap is ready.</h1>
-    <p>Tap through it, then grab the cards below. Printed from your own logs, on this machine.</p>
-    <ul class="facts" id="facts"></ul>
-  </div>
-
-  <div class="phone hero-phone">
-    <div class="screen" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Your wrap. Tap the right side or press the right arrow for the next page, left for the previous; hold to pause.">
-      <div class="bars" id="bars" aria-hidden="true"></div>
-      <div class="shead" aria-hidden="true"><b>codewrapped</b><span class="paused">❚❚ PAUSED</span><span id="slabel"></span></div>
+<main class="stage-wrap">
+  <div class="stage">
+    <button type="button" class="arrow prev" id="prev" aria-label="Previous page">‹</button>
+    <div class="frame">
+      <div class="screen" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Your wrap. Tap the right side or press the right arrow for the next page, left for the previous; hold or press space to pause.">
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <div class="shead ig"><span class="av" aria-hidden="true"><span><svg viewBox="0 0 26 26"><path d="M5 2h16v19l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" fill="#f4f0e6"/><path d="M8.5 7h9M8.5 10.5h9M8.5 14h5" stroke="#161514" stroke-width="1.6"/><circle cx="17.5" cy="14.5" r="2.4" fill="#d9362b"/></svg></span></span><b>codewrapped</b><time id="slabel"></time><span class="paused">❚❚ PAUSED</span><button type="button" class="x" id="closeStory" aria-label="Skip to the end">✕</button></div>
+      </div>
+      <div class="reply" id="reply">
+        <button type="button" class="pill" id="postThis" aria-haspopup="true" aria-expanded="false" aria-controls="menu">Post this<span>↗</span></button>
+        <a class="ib" data-share="x" target="_blank" rel="noopener" aria-label="Post on X" title="Post on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.5 4.7H5.7z"/></svg></a>
+        <a class="ib" data-share="bsky" target="_blank" rel="noopener" aria-label="Post on Bluesky" title="Post on Bluesky"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.3 4.4c2.3 1.7 4.8 5.2 5.7 7.1.9-1.9 3.4-5.4 5.7-7.1 1.7-1.2 4.3-2.2 4.3.8 0 .6-.3 5.1-.5 5.8-.7 2.5-3.3 3.2-5.6 2.8 4 .7 5 3 2.8 5.3-4.2 4.3-6-1.1-6.5-2.5l-.2-.5-.2.5c-.5 1.4-2.3 6.8-6.5 2.5-2.2-2.3-1.2-4.6 2.8-5.3-2.3.4-4.9-.3-5.6-2.8-.2-.7-.5-5.2-.5-5.8 0-3 2.6-2 4.3-.8z"/></svg></a>
+        <a class="ib" id="saveCard" aria-disabled="true" aria-label="Save this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg></a>
+        <button type="button" class="ib" data-copytext aria-label="Copy the text" title="Copy the text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button>
+        <div class="menu" id="menu" role="menu">
+          <a role="menuitem" data-share="x" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.5 4.7H5.7z"/></svg>Post on X</a>
+          <a role="menuitem" data-share="bsky" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.3 4.4c2.3 1.7 4.8 5.2 5.7 7.1.9-1.9 3.4-5.4 5.7-7.1 1.7-1.2 4.3-2.2 4.3.8 0 .6-.3 5.1-.5 5.8-.7 2.5-3.3 3.2-5.6 2.8 4 .7 5 3 2.8 5.3-4.2 4.3-6-1.1-6.5-2.5l-.2-.5-.2.5c-.5 1.4-2.3 6.8-6.5 2.5-2.2-2.3-1.2-4.6 2.8-5.3-2.3.4-4.9-.3-5.6-2.8-.2-.7-.5-5.2-.5-5.8 0-3 2.6-2 4.3-.8z"/></svg>Post on Bluesky</a>
+          <a role="menuitem" id="saveCard2" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>Save this card<small id="saveNote"></small></a>
+          <button type="button" role="menuitem" data-copytext><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>Copy the text<small>with a link</small></button>
+          <button type="button" role="menuitem" data-gallery><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>See every card<small id="menuCount"></small></button>
+        </div>
+      </div>
     </div>
+    <button type="button" class="arrow next" id="next" aria-label="Next page">›</button>
   </div>
+</main>
 
-  <div class="chrome side right">
-    <div class="kicker">Post it</div>
-    <div class="shares">
-      <a class="pill solid" id="shareX" target="_blank" rel="noopener">Post on X <span>↗</span></a>
-      <a class="pill" id="shareBsky" target="_blank" rel="noopener">Post on Bluesky <span>↗</span></a>
-      <button class="pill" type="button" id="copyText">Copy the text <span>⧉</span></button>
-    </div>
-    <ul class="dl" id="dl"></ul>
-  </div>
-</header>
-
-<main>
-<section class="sec" id="cards">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><div class="kicker">Your cards</div><h2 class="h"><span id="formsWord">Twelve</span> forms.<br>Three sizes.</h2></div>
-      <p>Pick a size, pick a form, post it. Every card was rendered on this machine from your logs, and every one of them is about you.</p>
-    </div>
+<div class="sheet" id="gallery" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+  <div class="sheet-head">
+    <h2 id="galleryTitle">Every card<small id="galleryCount"></small></h2>
     <div class="tabs" role="tablist" aria-label="Card size">
       <button class="tab" role="tab" type="button" data-size="portrait">Portrait <small>4:5</small></button>
       <button class="tab" role="tab" type="button" data-size="square">Square <small>1:1</small></button>
       <button class="tab" role="tab" type="button" data-size="story">Story <small>9:16</small></button>
     </div>
-    <p class="where" id="where" aria-live="polite"></p>
-    <div class="deck" id="deck" role="tabpanel"></div>
+    <button type="button" class="close" id="closeGallery" aria-label="Close and go back to the story">✕</button>
   </div>
-</section>
-</main>
-
-<footer>
-  <div class="wrap"><span><b>generated locally from your logs. nothing was uploaded.</b></span><span>codewrapped · MIT · not affiliated with any agent vendor</span></div>
-</footer>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>/*__STORY_JS__*/</script>
 <script>
@@ -165,27 +189,21 @@ footer b{color:var(--paper);font-weight:600}
 "use strict";
 const STATS = /*__STATS__*/null;
 const FILES = /*__FILES__*/null;
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 if (!STATS || !window.CW) {
-  document.body.insertAdjacentHTML("beforeend", '<div class="empty"><div><div class="kicker">codewrapped</div><p style="margin-top:12px;color:rgba(244,240,230,.64)">This is the template. Run <code>codewrapped</code> and it opens your wrap.</p></div></div>');
+  document.body.insertAdjacentHTML("beforeend", '<div class="empty"><div><b>codewrapped</b><p style="margin-top:12px;color:rgba(244,240,230,.64)">This is the template. Run <code>codewrapped</code> and it opens your wrap.</p></div></div>');
   return;
 }
 const S = STATS, F = FILES || {}, { esc, commas, big, hrs, word } = CW.fmt;
 const f = CW.facts(S), C = CW.cards(F), top = f.agents[0];
+const pngs = new Set((F.png || []).map(String)), size = F.size || "portrait";
+const pngFor = (card, sz = size) => pngs.has(`png/${card}-${sz}.png`) ? `png/${card}-${sz}.png` : null;
 
-/* ------------------------------------------------------------------ header + side columns */
 document.title = `Your codewrapped · ${f.label}`;
-$("#toplabel").textContent = f.label;
+$("#brandLabel").textContent = f.label;
 $("#slabel").textContent = f.label;
-$("#kick").textContent = `Your wrap · ${f.label}`;
-$("#facts").innerHTML = [["Hours", hrs(f.hours)], ["Sessions", commas(f.sessions)], ["Tokens", big(f.tokens)], ["Streak", `${f.streak} days`], ["Agents", String(f.agents.length)]]
-  .map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("");
 
-/* ------------------------------------------------------------------ the story: every page, ending on share */
-const SHARE = `<div class="copy" style="bottom:10cqw"><div class="kick">That's a wrap</div><div class="big">Post the evidence.</div><div class="note">Nothing leaves your machine unless you post it.</div><div class="acts"><a class="pill solid" data-share="x" target="_blank" rel="noopener">Post on X ↗</a><a class="pill" data-share="bsky" target="_blank" rel="noopener">Bluesky ↗</a><button type="button" class="pill" data-replay>↺ Replay</button></div></div>`;
-CW.mountPlayer($("#player"), CW.buildStory(S, F, { share: SHARE }), { facts: f });
-
-/* ------------------------------------------------------------------ sharing: only what you choose to post */
+/* ------------------------------------------------------------------ what you post (only if you choose to) */
 const shareText = [
   f.hours >= 1 ? `I spent ${hrs(f.hours)} hours with my coding agents${f.yearWord ? ` in ${f.yearWord}` : ""}.` : `My coding agents and I had a quiet year.`,
   f.arch ? `Apparently I'm ${f.arch.name}.` : "",
@@ -195,50 +213,104 @@ const shareText = [
   "Wrapped with https://codewrapped.ai",
 ].filter(Boolean).join(" ");
 const shareUrl = { x: "https://x.com/intent/post?text=" + encodeURIComponent(shareText), bsky: "https://bsky.app/intent/compose?text=" + encodeURIComponent(shareText) };
-$("#shareX").href = shareUrl.x; $("#shareBsky").href = shareUrl.bsky;
-document.querySelectorAll("[data-share]").forEach(a => a.href = shareUrl[a.dataset.share]);
-$("#copyText").addEventListener("click", async () => {
-  const b = $("#copyText");
-  try { await navigator.clipboard.writeText(shareText); b.firstChild.textContent = "Copied "; } catch (e) { b.firstChild.textContent = "Copy failed "; }
-  setTimeout(() => b.firstChild.textContent = "Copy the text ", 1600);
-});
 
-/* ------------------------------------------------------------------ downloads + the cards picker */
-const pngs = new Set((F.png || []).map(String)), rendered = F.size || null;
-[...pngs].forEach(p => {
-  const m = /png\/([a-z]+)-([a-z]+)\.png$/.exec(p); if (!m) return;
-  $("#dl").insertAdjacentHTML("beforeend", `<li><a href="${esc(p)}" download>${esc(C.title(m[1]))} ↓</a><span>${esc(m[2])} PNG</span></li>`);
-});
+/* ------------------------------------------------------------------ the last page: that's a wrap */
+const allPngs = C.list.map(n => pngFor(n)).filter(Boolean);
+const stats = [[hrs(f.hours), "hours with agents"], [commas(f.sessions), "sessions"], [big(f.tokens), "tokens"], [`${f.streak}d`, "longest streak"]];
+const WRAPUP = `<div class="wrapup">
+  <div class="kick">That's a wrap · ${esc(f.label)}</div>
+  <div class="big">Your ${f.yearWord ? esc(f.yearWord) : "year"}, itemized.</div>
+  ${f.arch ? `<div class="arch">Developer personality: <b>${esc(f.arch.name)}</b></div>` : ""}
+  <div class="stats">${stats.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>
+  ${f.agents.length ? `<div class="crew">${f.agents.slice(0, 4).map(a => `<span>${CW.agentMark(a, F)}${esc(a.name)} · ${hrs(a.hours)}h</span>`).join("")}</div>` : ""}
+  <div class="posts">
+    <a class="btn solid" data-share="x" target="_blank" rel="noopener">Post on X ↗</a>
+    <a class="btn" data-share="bsky" target="_blank" rel="noopener">Post on Bluesky ↗</a>
+    ${allPngs.length ? `<button type="button" class="btn wide" data-download-all>↓ Download all ${word(allPngs.length).toLowerCase()} cards</button>` : ""}
+  </div>
+  <div class="more"><button type="button" data-replay>↺ Replay</button><button type="button" data-copytext>Copy the text</button><button type="button" data-gallery>See every card →</button></div>
+</div>`;
 
-const SIZES = {
-  portrait: { w: 1080, h: 1350, where: "1080 × 1350 · feed posts on X, LinkedIn, Instagram, Bluesky" },
-  square: { w: 1080, h: 1080, where: "1080 × 1080 · Slack, Discord, the Instagram grid, your group chat" },
-  story: { w: 1080, h: 1920, where: "1080 × 1920 · Instagram and TikTok stories, Reels, your lock screen" },
-};
-const tabs = [...document.querySelectorAll(".tab")], deck = $("#deck");
-$("#formsWord").parentElement.innerHTML = `${word(C.list.length)} form${C.list.length === 1 ? "" : "s"}.<br>Three sizes.`;
-deck.style.setProperty("--n", C.list.length);
-deck.innerHTML = C.list.map(n => `<figure class="tile" data-card="${esc(n)}"><div class="fit"></div><figcaption><b>${esc(C.title(n))}</b><span>${esc(C.caption(n))}</span></figcaption></figure>`).join("");
-function showSize(size) {
-  const z = SIZES[size];
-  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.size === size ? "true" : "false"));
-  $("#where").textContent = z.where;
-  deck.querySelectorAll(".tile").forEach(tile => {
-    const card = tile.dataset.card, box = tile.querySelector(".fit");
-    box.style.aspectRatio = `${z.w} / ${z.h}`;
-    CW.mountFrame(box, `cards/${card}-${size}.html`, `${C.title(card)}, ${size} size`, z.w, z.h);
+const pages = CW.buildStory(S, F, { share: WRAPUP });
+const lastIndex = pages.length - 1;
+const TONES = { receipt: "#5b5246", badge: "#6e1d17", timecard: "#5a4d33", schedule: "#5a3b1e", certificate: "#5c5133", models: "#5a4d33", bingo: "#6e1d17",
+  citation: "#7a2a22", invoice: "#4d4840", casefiles: "#5e4521", incident: "#4d4840", review: "#4d4840" };
+const player = CW.mountPlayer($("#player"), pages, {
+  facts: f,
+  active: () => !$("#gallery").classList.contains("open"),
+  onChange(i, slide) {
+    const card = slide.dataset.card, png = card && pngFor(card);
+    document.documentElement.style.setProperty("--tone", card ? (TONES[card] || "#4d4840") : i === lastIndex ? "#2b2622" : "#3a1d18");
+    ["#saveCard", "#saveCard2"].forEach(sel => {
+      const save = $(sel);
+      save.setAttribute("aria-disabled", png ? "false" : "true");
+      if (png) { save.href = png; save.download = png.split("/").pop(); save.title = `Save ${C.title(card)} (${size} PNG)`; }
+      else { save.removeAttribute("href"); save.title = card ? "No PNG of this card yet" : "Only card pages can be saved"; }
+    });
+    $("#saveNote").textContent = png ? `${size} PNG` : card ? "no PNG yet" : "on card pages";
+    if (typeof menu === "function") menu(false);
+    $("#prev").disabled = i === 0; $("#next").disabled = i === lastIndex;
+  },
+});
+$("#menuCount").textContent = String(C.list.length);
+function menu(open) { $("#menu").classList.toggle("open", open); $("#postThis").setAttribute("aria-expanded", String(open)); if (open && player) player.pause(true); }
+$("#postThis").addEventListener("click", ev => { ev.stopPropagation(); menu(!$("#menu").classList.contains("open")); });
+document.addEventListener("click", ev => { if (!ev.target.closest("#menu,#postThis")) menu(false); });
+$("#closeStory").addEventListener("click", ev => { ev.stopPropagation(); player.go(lastIndex); });
+$("#prev").addEventListener("click", () => player.go(player.current - 1));
+$("#next").addEventListener("click", () => player.go(player.current + 1));
+$("#player").focus({ preventScroll: true });
+
+/* ------------------------------------------------------------------ buttons, wherever they are */
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); };
+$$("[data-share]").forEach(a => {
+  a.href = shareUrl[a.dataset.share];
+  a.addEventListener("click", () => player.pause(true)); // you're off posting; the story waits
+});
+$$("[data-copytext]").forEach(b => b.addEventListener("click", async ev => {
+  ev.stopPropagation();
+  try { await navigator.clipboard.writeText(shareText); toast("Copied. Paste it anywhere."); } catch (e) { toast("Couldn't copy. Your browser said no."); }
+}));
+$$("[data-download-all]").forEach(b => b.addEventListener("click", ev => {
+  ev.stopPropagation();
+  allPngs.forEach((p, k) => setTimeout(() => { const a = document.createElement("a"); a.href = p; a.download = p.split("/").pop(); document.body.appendChild(a); a.click(); a.remove(); }, k * 220));
+  toast(`Saving ${allPngs.length} cards…`);
+}));
+$$("[data-gallery]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); openGallery(); }));
+
+/* ------------------------------------------------------------------ every card, in a sheet over the story */
+const SIZES = { portrait: [1080, 1350], square: [1080, 1080], story: [1080, 1920] };
+const tabs = $$(".tab"), grid = $("#grid");
+$("#galleryCount").textContent = `${C.list.length} forms, made from your logs`;
+grid.innerHTML = C.list.map(n => `<figure class="tile" data-card="${esc(n)}"><div class="fit"></div><figcaption><div><b>${esc(C.title(n))}</b><span>${esc(C.caption(n))}</span></div><a class="dl" hidden aria-label="Download ${esc(C.title(n))} PNG">↓</a></figcaption></figure>`).join("");
+function showSize(sz) {
+  const [w, h] = SIZES[sz];
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.size === sz ? "true" : "false"));
+  grid.querySelectorAll(".tile").forEach(tile => {
+    const card = tile.dataset.card, box = tile.querySelector(".fit"), dl = tile.querySelector(".dl"), png = pngFor(card, sz);
+    box.style.aspectRatio = `${w} / ${h}`;
+    CW.mountFrame(box, `cards/${card}-${sz}.html`, `${C.title(card)}, ${sz} size`, w, h);
+    dl.hidden = !png; if (png) { dl.href = png; dl.download = png.split("/").pop(); }
   });
 }
 tabs.forEach(t => t.addEventListener("click", () => showSize(t.dataset.size)));
-document.querySelector(".tabs").addEventListener("keydown", ev => {
-  const i = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
-  if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { const n = tabs[(i + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length]; showSize(n.dataset.size); n.focus(); ev.preventDefault(); }
+let opener = null;
+function openGallery() {
+  opener = document.activeElement; player.pause(true);
+  showSize(SIZES[CW.params.get("size")] ? CW.params.get("size") : size);
+  $("#gallery").classList.add("open"); $("#closeGallery").focus();
+}
+function closeGallery() {
+  $("#gallery").classList.remove("open"); player.pause(false);
+  (opener && opener.focus ? opener : $("#player")).focus({ preventScroll: true });
+}
+$("#closeGallery").addEventListener("click", closeGallery);
+addEventListener("keydown", ev => {
+  if (ev.key !== "Escape") return;
+  if ($("#gallery").classList.contains("open")) closeGallery(); else if ($("#menu").classList.contains("open")) { menu(false); player.pause(false); }
 });
-const q = CW.params.get("size");
-showSize(SIZES[q] ? q : (SIZES[rendered] ? rendered : "portrait"));
-
-/* ------------------------------------------------------------------ the desk the phone stands on */
-CW.desk($("#scene"), $(".hero-phone"), { avoid: ".side.right" });
+if (CW.params.has("menu")) menu(true); // test hook
+if (CW.params.has("gallery")) openGallery(); // test hook
 })();
 </script>
 </body>

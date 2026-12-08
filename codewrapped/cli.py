@@ -16,7 +16,7 @@ def main(argv=None):
     when.add_argument("--since", default=None, help="7d | 365d | YYYY-MM-DD: from then until now")
     ap.add_argument("--out", default=None, help="output folder (default: ./codewrapped-<year>)")
     ap.add_argument("--size", default="portrait", choices=list(card.SIZES), help="size of the PNGs (the page has every size)")
-    ap.add_argument("--cards", default=view.DEFAULT_PNGS, help="which cards get PNGs, or 'all': " + ",".join(view.CARDS))
+    ap.add_argument("--cards", default=view.DEFAULT_PNGS, help="which cards get PNGs (default: all): " + ",".join(view.CARDS))
     ap.add_argument("--no-png", action="store_true", help="skip PNGs (no browser needed)")
     ap.add_argument("--no-open", action="store_true", help="don't open the page when done")
     ap.add_argument("--serve", nargs="?", const=8765, type=int, metavar="PORT", help="serve the page over http (for headless boxes)")
@@ -69,7 +69,7 @@ def main(argv=None):
         persona = archetype(s)[0]
     except ImportError:
         persona = None
-    t.receipt(s, card.fmt_big, card.fmt_hours, line, index, [os.path.join(out, p) for p in made], persona)
+    t.receipt(s, card.fmt_big, card.fmt_hours, line, index, made and (len(made), os.path.join(out, "png")), persona)
     if a.serve:
         view.serve(out, a.host, a.serve)
     elif not a.no_open and not view.open_page(index):

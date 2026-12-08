@@ -28,3 +28,10 @@ jobs:
           python -m pip install --find-links dist codewrapped-cli
           codewrapped --version
           codewrapped --help
+      - name: install script (unix)
+        if: runner.os != 'Windows'
+        run: sh site/install.sh --version
+      - name: install script (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./site/install.ps1 --version

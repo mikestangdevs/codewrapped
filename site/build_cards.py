@@ -14,7 +14,7 @@ import html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from codewrapped import card, roast, view  # noqa: E402
+from codewrapped import card, logos, roast, view  # noqa: E402
 from codewrapped.forms_b import archetype  # noqa: E402
 
 STATS_RE = re.compile(r"/\*__SITE_STATS__\*/.*?/\*__END_SITE_STATS__\*/", re.S)
@@ -83,7 +83,7 @@ def main():
     stats = {k: v for k, v in s.items() if not k.startswith("daily_")}
     stats["roasts"] = [list(r) for r in roast.roasts(s)]
     stats["archetype"] = dict(zip(("name", "tagline", "reasons"), archetype(s)))
-    files = {"cards": list(view.CARDS), "meta": {k: view.CARD_META.get(k) for k in view.CARDS}}
+    files = {"cards": list(view.CARDS), "meta": {k: view.CARD_META.get(k) for k in view.CARDS}, "logos": logos.all_svgs()}
     story = open(os.path.join(os.path.dirname(HERE), "codewrapped", "assets", "story.js"), encoding="utf-8").read()
 
     index = os.path.join(HERE, "index.html")
