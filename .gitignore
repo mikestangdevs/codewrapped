@@ -18,3 +18,5 @@ build/
 # python
 __pycache__/
 *.pyc
+# site dependencies
+node_modules/

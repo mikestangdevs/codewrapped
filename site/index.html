@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>codewrapped — your coding agents, wrapped</title>
-<meta name="description" content="Spotify Wrapped for your coding agents. One command reads your local Claude Code, Codex, Cursor, Gemini, Antigravity, OpenCode, Hermes and Grok logs and prints a stack of paperwork about you: a receipt, a leaderboard, a parking ticket, buzzword bingo, a performance review and more. Nothing leaves your machine.">
+<meta name="description" content="Spotify Wrapped for your coding agents. One command reads your local Claude Code, Codex, Cursor, Gemini, Antigravity, OpenCode, Hermes and Grok logs and prints a stack of paperwork about you: a receipt, a leaderboard, a parking ticket, buzzword bingo, a performance review and more. Nothing leaves your machine unless you share it.">
 <meta name="theme-color" content="#161514">
 <link rel="canonical" href="https://codewrapped.ai/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://codewrapped.ai/">
 <meta property="og:title" content="codewrapped — Spotify Wrapped for your coding agents">
-<meta property="og:description" content="A receipt, a leaderboard, a parking ticket, a performance review: your coding agents' paperwork, printed from your local logs. Nothing leaves your machine.">
+<meta property="og:description" content="A receipt, a leaderboard, a parking ticket, a performance review: your coding agents' paperwork, printed from your local logs. Nothing leaves your machine unless you share it.">
 <meta property="og:image" content="https://codewrapped.ai/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 <meta property="og:site_name" content="codewrapped">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="codewrapped — Spotify Wrapped for your coding agents">
-<meta name="twitter:description" content="Your coding agents' paperwork, printed from your local logs. Nothing leaves your machine.">
+<meta name="twitter:description" content="Your coding agents' paperwork, printed from your local logs. Nothing leaves your machine unless you share it.">
 <meta name="twitter:image" content="https://codewrapped.ai/og.png">
 <meta name="twitter:image:alt" content="codewrapped: a receipt, a parking ticket and a HELLO my name is badge, printed from your coding agents' logs">
 <style>
@@ -219,11 +219,13 @@ footer .wrap{position:relative}
   .hero-phone{position:relative;left:auto;top:auto;transform:none;order:2;margin:26px 0 72px;--pw:min(400px,calc(100vw - 32px),calc((100svh - 240px) * 9 / 16)) !important}
   .pitch{display:contents}
   .pitch > *{position:relative;z-index:3;width:100%;max-width:560px}
-  .pitch .h{order:1;text-align:center;font-size:clamp(30px,7vw,46px)}
+  .pitch .h{order:1;text-align:center;font-size:clamp(30px,7vw,46px);margin-top:8px}
   .pitch .h{text-shadow:0 0 14px var(--desk),0 0 28px var(--desk),0 0 4px var(--desk)}
-  .pitch p{order:3;margin-top:0}
+  .pitch p{order:3;margin-top:0;text-align:center}
   .pitch .cmd{order:4}
-  .pitch .status{order:5}
+  .pitch .install{order:4;margin-top:22px}
+  .pitch .install .itabs{justify-content:center}
+  .pitch .status{order:5;justify-content:center;text-align:center}
   .nav{display:none}
   .deck{grid-template-columns:repeat(var(--n,4),minmax(240px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;margin:0 -32px;padding-left:32px;padding-right:32px;scroll-padding:0 32px}
   .tile{scroll-snap-align:start}
@@ -293,14 +295,14 @@ footer .wrap{position:relative}
     <a href="#run"><span>Install</span><span>one command</span></a>
     <h4>The office</h4>
     <a href="#staff"><span>Agents on staff</span><span>8 employees</span></a>
-    <a href="#hr"><span>Privacy &amp; FAQ</span><span>0 bytes out</span></a>
+    <a href="#hr"><span>Privacy &amp; FAQ</span><span>local by default</span></a>
   </nav>
 
   <div class="chrome pitch">
     <h1 class="h">Spotify Wrapped for your coding agents.</h1>
     <p>Your agents are staff. You get the paperwork: a receipt, a parking ticket, buzzword bingo, your developer personality, and a performance review that roasts you <em>and</em> them.</p>
     <div class="install" data-install></div>
-    <div class="status"><i></i><span>opens your wrap in the browser · runs locally · 0 bytes uploaded</span></div>
+    <div class="status"><i></i><span>opens your wrap in the browser · runs locally · uploads nothing unless you share</span></div>
   </div>
 </header>
 
@@ -328,7 +330,7 @@ footer .wrap{position:relative}
   <div class="wrap run">
     <div class="reveal">
       <div class="kicker">02 · Clock in</div>
-      <h2 class="h">One command.<br>Zero uploads.</h2>
+      <h2 class="h">One command.<br>Runs on your machine.</h2>
       <p class="dimtxt">It reads every coding agent on your machine, prints your cards, and opens your wrap in the browser. Needs Python 3.9+ (standard library only); any Chromium browser renders the PNGs. Logs are read in parallel and cached, so the second run takes a couple of seconds.</p>
       <div class="install big" data-install></div>
       <div class="flags installs">
@@ -385,11 +387,12 @@ wrote codewrapped-<span data-s="label">2026</span>/
       <div class="kicker">04 · HR policy</div>
       <h2 class="h">What happens in the office…</h2>
       <ul class="policy">
-        <li>No network calls. No uploads. No telemetry.</li>
+        <li>No telemetry. Reading your logs and making the cards happens entirely on your machine.</li>
         <li>Reads local log files only, read-only.</li>
         <li>Cards show totals, never what you or an agent wrote.</li>
         <li>Only word counts survive the read. The words don't.</li>
         <li><span><code>--redact-projects</code> keeps folder names off the cards.</span></li>
+        <li>Share links are opt-in: posting with one uploads a single image of your headline numbers and three cards to codewrapped.ai so your post can show it. Copy &amp; paste instead and nothing is uploaded.</li>
       </ul>
       <div class="folder" aria-hidden="true">
         <div class="lab">PERSONNEL FILE · YOU</div>
@@ -400,7 +403,7 @@ wrote codewrapped-<span data-s="label">2026</span>/
     </div>
     <div class="faq reveal">
       <div class="kicker" style="margin-bottom:22px">Questions from the break room</div>
-      <details><summary>Does anything leave my machine?</summary><p>No. It reads files on your disk, does arithmetic, and screenshots an HTML page with your local browser. There is no server. There is nothing to send it to.</p></details>
+      <details><summary>Does anything leave my machine?</summary><p>Not unless you choose a share link. Reading your logs, the arithmetic and the cards all happen locally. When you post, you pick: a share link uploads one image (your headline numbers and three cards) to codewrapped.ai so the post can show it, or copy &amp; paste attaches the card yourself and uploads nothing.</p></details>
       <details><summary>What do I need installed?</summary><p>Python 3.9 or newer and Chrome, Chromium, Edge or Brave. No pip installs, no node_modules. Set <code>CHROME=/path/to/browser</code> if it can't find one.</p></details>
       <details><summary>How are “hours” counted?</summary><p>Inside a session, activity less than 30 minutes apart counts as one stretch. Stretches from parallel sessions and parallel agents are merged, so nothing is counted twice. It's time your agents were working, not time you were at the keyboard.</p></details>
       <details><summary>How long does it take?</summary><p>The first run reads everything in parallel; gigabytes of logs take tens of seconds. After that it caches per file and only re-reads what changed, so reruns take a couple of seconds.</p></details>

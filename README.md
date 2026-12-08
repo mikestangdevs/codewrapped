@@ -6,7 +6,7 @@
 
 one command reads the local history of every coding agent on your machine and hands you the paperwork: a receipt for your year, a parking ticket for telling it "no" too many times, buzzword bingo, a developer-personality name badge, and a performance review that roasts you (and them). it opens as a story in your browser, with PNGs ready to post.
 
-reads **claude code, codex, cursor, gemini cli, antigravity, opencode, hermes and grok**. runs on macOS, Linux and Windows. nothing leaves your machine.
+reads **claude code, codex, cursor, gemini cli, antigravity, opencode, hermes and grok**. runs on macOS, Linux and Windows. nothing leaves your machine unless you choose to share it.
 
 [codewrapped.ai](https://codewrapped.ai)
 
@@ -104,9 +104,9 @@ the cache is also an archive. agents prune their own history (claude code delete
 
 ## privacy
 
-- reads local files only, read-only. no network calls, no uploads, no telemetry.
+- reads local files only, read-only. the cli makes no network calls and has no telemetry.
 - no message text survives the read: prompts and replies are reduced to counts on the spot.
-- the share buttons on your wrap page open x or bluesky with a pre-filled post. nothing is sent until you post it.
+- posting from your wrap page: you choose between copying your card and pasting it into the post (nothing uploaded), or a share link, which uploads one 1200×630 image (your headline numbers and three cards) to codewrapped.ai so the post shows it. nothing else ever leaves your machine.
 - project folder names appear on the case files, incident report, parking ticket and performance review. `--redact-projects` keeps them off.
 
 ## development
@@ -128,6 +128,7 @@ ci runs the tests on macOS, Linux and Windows with python 3.9 and 3.13.
 | `codewrapped/assets/` | the story page and the player it shares with the site |
 | `codewrapped/logos.py` | a small mark per agent, used on the cards and in the story |
 | `site/` | codewrapped.ai, a static page built from `site/fake.json` (made-up data) |
+| `site/api/` | the opt-in share links: `share.js` stores a share image in vercel blob, `w.js` serves `/w/<id>` |
 
 **adding an agent**: write a reader in `sources.py` that calls `c.activity`, `c.response`, `c.tool`, `c.prompt` and `c.said` (see the existing ones), register it in `SOURCES` (or `UNITS` if its history is many files worth caching one by one), and add a fake history for it to `tests/test_smoke.py`.
 

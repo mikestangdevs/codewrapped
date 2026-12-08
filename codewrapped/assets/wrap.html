@@ -6,7 +6,7 @@
 <title>Your codewrapped</title>
 <meta name="theme-color" content="#0f0e0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23161514%22/%3E%3Cpath%20d%3D%22M8%205h16v21l-2-1.6-2%201.6-2-1.6-2%201.6-2-1.6-2%201.6-2-1.6-2%201.6z%22%20fill%3D%22%23f4f0e6%22/%3E%3Cpath%20d%3D%22M11%2010h10M11%2013.5h10M11%2017h6%22%20stroke%3D%22%23161514%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2218%22%20r%3D%223%22%20fill%3D%22%23d9362b%22/%3E%3C/svg%3E">
-<!-- generated locally by codewrapped from your own logs. nothing here was uploaded. -->
+<!-- generated locally by codewrapped from your own logs. nothing leaves your machine unless you choose a share link. -->
 <style>
 :root{
   --desk:#161514;--paper:#f4f0e6;--ink:#1d1c1a;--muted:#6f6a60;--stamp:#d9362b;--tone:#3a1d18;
@@ -127,6 +127,44 @@ button,a{font:inherit;color:inherit}
 .toast span{flex:1}
 .toast kbd{font-family:var(--mono);font-size:12px;background:rgba(29,28,26,.08);border:1px solid rgba(29,28,26,.18);border-radius:5px;padding:0 5px}
 .toast button{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(29,28,26,.08);cursor:pointer;font-size:13px}
+/* "post your wrap": a centered panel on desktop, a bottom sheet on phones */
+.pscrim{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(8,7,6,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pscrim[hidden]{display:none}
+.psheet{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#1d1b19;border:1px solid var(--line);border-radius:18px;padding:18px 18px 20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.ps-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ps-kick{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp);font-weight:700}
+.ps-head h3{font-family:var(--sans);font-weight:800;font-size:24px;letter-spacing:-.03em;margin-top:4px}
+.ps-close{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.ps-close:hover{background:rgba(244,240,230,.08)}
+.ps-img{margin:14px 0 0}
+.ps-img img{display:block;width:100%;max-height:34vh;object-fit:contain;border-radius:10px;background:#0f0e0d;box-shadow:0 0 0 1px var(--line);cursor:grab}
+.ps-img figcaption{font-size:11.5px;color:var(--faint);margin-top:7px}
+.ps-choose{display:grid;gap:8px;margin-top:14px}
+.ps-opt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(244,240,230,.03);cursor:pointer;transition:border-color .15s,background .15s}
+.ps-opt:hover{background:rgba(244,240,230,.06)}
+.ps-opt[aria-pressed="true"]{border-color:rgba(244,240,230,.6);background:rgba(244,240,230,.07)}
+.ps-opt:disabled{opacity:.4;cursor:default}
+.ps-opt b{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.ps-opt em{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--stamp);border:1px solid rgba(217,54,43,.5);border-radius:99px;padding:1px 7px}
+.ps-opt span{display:block;font-size:12px;line-height:1.5;color:var(--dim);margin-top:4px}
+.ps-status{font-size:13px;line-height:1.5;margin-top:14px;min-height:0}
+.ps-status:empty{display:none}
+.ps-status .ok{color:#8fd49a}
+.ps-status .err{color:#f08a7c}
+.ps-status kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.spin{display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(244,240,230,.25);border-top-color:var(--paper);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ps-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ps-actions:empty{display:none}
+.psbtn{flex:1;height:42px;padding:0 16px;border-radius:99px;border:1px solid rgba(244,240,230,.24);background:transparent;cursor:pointer;font-size:13px;white-space:nowrap}
+.psbtn:hover{background:rgba(244,240,230,.08)}
+.psbtn.solid{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+.ps-note{font-size:11px;color:var(--faint);margin-top:12px;line-height:1.5}
+@media (max-width:640px),(max-aspect-ratio:3/4){
+  .pscrim{place-items:end stretch;padding:0}
+  .psheet{width:100%;border-radius:18px 18px 0 0;border-bottom:0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 .empty{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:99;background:#0f0e0d}
 
 /* phones and narrow windows: the story is the whole screen, the reply bar under it */
@@ -188,6 +226,19 @@ button,a{font:inherit;color:inherit}
   <div class="grid" id="grid"></div>
 </div>
 
+<div class="pscrim" id="postSheet" hidden>
+  <div class="psheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+    <div class="ps-head"><div><div class="ps-kick">Post your wrap</div><h3 id="psTitle">Post on X</h3></div><button type="button" class="ps-close" data-psclose aria-label="Close">✕</button></div>
+    <figure class="ps-img"><img id="psImg" alt="" draggable="true"><figcaption id="psCap"></figcaption></figure>
+    <div class="ps-choose">
+      <button type="button" class="ps-opt" data-opt="link" aria-pressed="false"><b>Attach automatically <em>recommended</em></b><span>Uploads this one image to codewrapped.ai to make a share link. Nothing else from your logs leaves your machine.</span></button>
+      <button type="button" class="ps-opt" data-opt="paste" aria-pressed="false"><b>Copy &amp; paste instead</b><span>Copies the card on screen so you can paste it into your post. Nothing is uploaded.</span></button>
+    </div>
+    <div class="ps-status" id="psStatus" role="status" aria-live="polite"></div>
+    <div class="ps-actions" id="psActions"></div>
+    <p class="ps-note">Nothing leaves your machine unless you choose a share link.</p>
+  </div>
+</div>
 <script src="png/pngs.js" onerror="window.CW_PNGS = null"></script>
 <script>/*__STORY_JS__*/</script>
 <script>
@@ -234,6 +285,7 @@ const WRAPUP = `<div class="wrapup">
     <a class="btn" data-share="bsky" target="_blank" rel="noopener">Post on Bluesky ↗</a>
     ${allPngs.length ? `<button type="button" class="btn wide" data-download-all>↓ Download all ${word(allPngs.length).toLowerCase()} cards</button>` : ""}
   </div>
+  <p class="privacy" style="font-size:2.9cqw;color:var(--faint);margin-top:3cqw">Nothing leaves your machine unless you choose a share link.</p>
   <div class="more"><button type="button" data-replay>↺ Replay</button><button type="button" data-copytext>Copy the text</button><button type="button" data-gallery>See every card →</button></div>
 </div>`;
 
@@ -243,7 +295,7 @@ const TONES = { receipt: "#5b5246", badge: "#6e1d17", timecard: "#5a4d33", sched
   citation: "#7a2a22", invoice: "#4d4840", casefiles: "#5e4521", incident: "#4d4840", review: "#4d4840" };
 const player = CW.mountPlayer($("#player"), pages, {
   facts: f,
-  active: () => !$("#gallery").classList.contains("open"),
+  active: () => !$("#gallery").classList.contains("open") && $("#postSheet").hidden,
   onChange(i, slide) {
     const card = slide.dataset.card, png = card && pngFor(card);
     document.documentElement.style.setProperty("--tone", card ? (TONES[card] || "#4d4840") : i === lastIndex ? "#2b2622" : "#3a1d18");
@@ -306,23 +358,112 @@ async function shareSheet(file) {
   try { await navigator.share({ files: [file], text: shareText }); }
   catch (e) { if (e && e.name !== "AbortError") toast("Couldn't open the share sheet. Try Post on X or Bluesky.", 4000); }
 }
-async function post(platform) {
-  const url = shareUrl[platform], path = imagePath(), file = pngFile(path);
-  player.pause(true); menu(false);
-  if (canShareFile(file) && sheetFirst()) return shareSheet(file);
+/* ------------------------------------------------------------------ "post your wrap": the composer can't take an image, so either
+   A) make a share link (uploads png/share.png only) whose preview IS the card, or
+   B) copy the card on screen and paste it into the composer yourself (uploads nothing) */
+const PLATFORM = { x: { name: "X", compose: t => "https://x.com/intent/post?text=" + encodeURIComponent(t) },
+  bsky: { name: "Bluesky", compose: t => "https://bsky.app/intent/compose?text=" + encodeURIComponent(t) } };
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const SHARE_IMG = F.share || null, SHARE_B64 = SHARE_IMG && B64[SHARE_IMG];
+const ps = { platform: "x", busy: false, link: null, opener: null };
+const PS = $("#postSheet"), psStatus = $("#psStatus"), psActions = $("#psActions");
+const textWithLink = link => shareText.replace("https://codewrapped.ai", link);
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i += 7) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + str.length.toString(36); }
+function psButtons(list) {
+  psActions.innerHTML = "";
+  list.forEach(([label, fn, solid]) => { const b = psActions.appendChild(document.createElement("button")); b.type = "button"; b.className = "psbtn" + (solid ? " solid" : ""); b.textContent = label; b.addEventListener("click", fn); });
+}
+function psPreview(opt) {
+  const link = opt === "link" && SHARE_IMG, path = link ? SHARE_IMG : imagePath();
+  $("#psImg").src = path || ""; $("#psImg").hidden = !path;
+  $("#psImg").alt = link ? "The share image: your headline numbers and three cards" : "The card on screen";
+  $("#psCap").textContent = link ? "This image shows under your post, as the link preview." : "The card on screen. Drag it into the composer, or paste it.";
+  PS.querySelectorAll(".ps-opt").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.opt === opt)));
+}
+function openPostSheet(platform) {
+  ps.platform = platform; ps.opener = document.activeElement;
+  $("#psTitle").textContent = `Post on ${PLATFORM[platform].name}`;
+  psStatus.innerHTML = ""; psButtons([]);
+  const linkBtn = PS.querySelector('[data-opt="link"]');
+  linkBtn.disabled = !SHARE_B64;
+  let pref = store.get("cw-post-choice") || "link";
+  if (pref === "link" && !SHARE_B64) pref = "paste";
+  psPreview(pref);
+  PS.hidden = false; player.pause(true);
+  PS.querySelector(`[data-opt="${pref}"]`).focus();
+}
+function closePostSheet() {
+  PS.hidden = true;
+  if (!$("#gallery").classList.contains("open")) player.pause(false);
+  (ps.opener && ps.opener.focus ? ps.opener : $("#player")).focus({ preventScroll: true });
+}
+function openComposer(text) { // true when the tab actually opened
+  const w = window.open(PLATFORM[ps.platform].compose(text), "_blank");
+  if (w) try { w.opener = null; } catch (e) {}
+  return !!w;
+}
+async function shareLink() { // one upload per image, remembered across visits
+  if (ps.link) return ps.link;
+  const key = "cw-link-" + hash(SHARE_B64), saved = store.get(key);
+  if (saved && /^https:\/\/codewrapped\.ai\/w\/[\w-]+$/.test(saved)) return (ps.link = saved);
+  const meta = { label: f.label, hours: Math.round(f.hours), archetype: f.arch ? f.arch.name : null, agent: top ? top.name : null };
+  const r = await fetch("https://codewrapped.ai/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: SHARE_B64, meta }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.url) throw new Error(j.error || `the server said ${r.status}`);
+  if (!/^https:\/\/codewrapped\.ai\/w\/[\w-]+$/.test(j.url)) throw new Error("unexpected link");
+  store.set(key, j.url);
+  return (ps.link = j.url);
+}
+async function viaLink() {
+  if (ps.busy || !SHARE_B64) return;
+  store.set("cw-post-choice", "link"); psPreview("link"); ps.busy = true; psButtons([]);
+  psStatus.innerHTML = '<span class="spin" aria-hidden="true"></span>Making your share link…';
+  try {
+    const link = await shareLink(), text = textWithLink(link), name = PLATFORM[ps.platform].name;
+    const opened = openComposer(text);
+    psStatus.innerHTML = opened ? `<span class="ok">Done.</span> Your card will appear under your post in a second.`
+      : `<span class="ok">Your share link is ready.</span> Open ${esc(name)} to post it.`;
+    psButtons([[opened ? `Open ${name} again` : `Open ${name}`, () => openComposer(text), !opened], ["Close", closePostSheet]]);
+  } catch (e) {
+    psStatus.innerHTML = `<span class="err">Couldn't make a share link (${esc(e.message || "offline?")}).</span> Copy &amp; paste works without uploading anything.`;
+    psPreview("paste"); psButtons([["Copy & paste instead", viaPaste, true]]);
+  } finally { ps.busy = false; }
+}
+async function viaPaste() {
+  store.set("cw-post-choice", "paste"); psPreview("paste");
+  const path = imagePath(), file = pngFile(path), name = PLATFORM[ps.platform].name;
   if (file && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
-    try { // the write has to happen in the click, before the new tab takes focus
+    try { // has to happen inside this click
       await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
-      window.open(url, "_blank", "noopener");
-      return toast(`Card copied. Paste it into your post (<kbd>${isMac ? "⌘V" : "Ctrl+V"}</kbd>).`, 6000);
-    } catch (e) { /* fall through to a download */ }
+      psStatus.innerHTML = `<span class="ok">Copied ✓</span> Now press <kbd>${isMac ? "⌘V" : "Ctrl+V"}</kbd> in the ${esc(name)} composer to attach it. You can also drag the card in.`;
+      return psButtons([[`Open ${name}`, () => openComposer(shareText), true]]);
+    } catch (e) { /* offer a download instead */ }
   }
-  if (path) {
-    download(path); window.open(url, "_blank", "noopener");
-    return toast("Card saved to Downloads. Attach it to your post.", 6000);
+  psStatus.innerHTML = `Couldn't copy the image here. Download the card, then attach it to your post.`;
+  psButtons([["Download card", () => path && download(path)], [`Open ${name}`, () => openComposer(shareText), true]]);
+}
+PS.querySelector('[data-opt="link"]').addEventListener("click", viaLink);
+PS.querySelector('[data-opt="paste"]').addEventListener("click", viaPaste);
+PS.querySelectorAll(".ps-opt").forEach(b => { b.addEventListener("focus", () => !ps.busy && psPreview(b.dataset.opt)); b.addEventListener("mouseenter", () => !ps.busy && psPreview(b.dataset.opt)); });
+PS.querySelector("[data-psclose]").addEventListener("click", closePostSheet);
+PS.addEventListener("click", ev => { if (ev.target === PS) closePostSheet(); });
+PS.addEventListener("keydown", ev => { // Esc closes, Tab stays inside
+  if (ev.key === "Escape") { ev.stopPropagation(); closePostSheet(); return; }
+  if (ev.key !== "Tab") return;
+  const items = [...PS.querySelectorAll("button:not(:disabled),[href],img[draggable]")].filter(el => el.offsetParent);
+  const first = items[0], last = items[items.length - 1];
+  if (ev.shiftKey && document.activeElement === first) { last.focus(); ev.preventDefault(); }
+  else if (!ev.shiftKey && document.activeElement === last) { first.focus(); ev.preventDefault(); }
+});
+async function post(platform) {
+  const file = pngFile(imagePath());
+  player.pause(true); menu(false);
+  if (canShareFile(file) && sheetFirst()) return shareSheet(file); // phones / Safari attach natively
+  if (!(F.png || []).length) { // no images were made on this machine
+    window.open(PLATFORM[platform].compose(shareText), "_blank", "noopener");
+    return toast("Posting text only: there are no card images. Run <kbd>codewrapped</kbd> with Chrome or Chromium installed to make them.", 6000);
   }
-  window.open(url, "_blank", "noopener");
-  toast("Posting text only: there are no card images. Run <kbd>codewrapped</kbd> with Chrome or Chromium installed to make them.", 6000);
+  openPostSheet(platform);
 }
 $$("[data-share]").forEach(a => {
   a.href = shareUrl[a.dataset.share]; // still a real link for middle-click / no script
@@ -385,7 +526,12 @@ if (CW.params.has("test")) { // test hook: record clipboard writes and opened ta
   window.__calls = [];
   const rec = name => (...args) => { window.__calls.push([name, ...args.map(a => Array.isArray(a) ? `items:${a.length}:${a[0] && a[0].types}` : String(a))]); return name === "open" ? null : Promise.resolve(); };
   try { Object.defineProperty(navigator, "clipboard", { value: { write: rec("clipboard.write"), writeText: rec("clipboard.writeText") }, configurable: true }); } catch (e) {}
-  window.open = rec("open");
+  window.open = (...a) => { rec("open")(...a); return {}; };
+  window.fetch = async (url, opts) => {
+    window.__calls.push(["fetch", String(url)]); window.__shareBody = JSON.parse(opts.body);
+    return new Response(JSON.stringify({ id: "abc23defgh", url: "https://codewrapped.ai/w/abc23defgh" }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try { localStorage.clear(); } catch (e) {}
   window.__cw = { pngFile, imagePath, b64: B64 };
 }
 if (CW.params.has("gallery")) openGallery(); // test hook
