@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.paper{font-size:23px;line-height:1.3;display:flex;flex-direction:column}
+.hole{position:absolute;left:50%;top:16px;width:60px;height:21px;margin-left:-30px;border-radius:23px;background:#161514}
+.tt{font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;font-size:69px;letter-spacing:-1px;line-height:1;margin-top:9px}
+.meta{display:flex;justify-content:space-between;color:#6f6a60;margin-top:12px;border-bottom:1.5px solid #1d1c1a;padding-bottom:7px}
+.meta b{color:#1d1c1a;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:23px;table-layout:fixed;flex:1}
+th,td{border:1.5px solid #cfc7b4;text-align:center;padding:0 4px;white-space:nowrap;overflow:hidden}
+thead th{font-size:18px;color:#6f6a60;font-weight:600;padding:8px 4px;border-bottom:2px solid #1d1c1a}
+th.wk{text-align:left;color:#6f6a60;font-weight:500;width:24%;font-size:20px}
+td{font-weight:700;color:#1d1c1a}
+td.nil{color:#cfc7b4;font-weight:400}
+td.tot,th.tot{border-left:2px solid #1d1c1a;width:17%}
+tr.ot td,tr.ot th.wk{color:#d9362b;opacity:1 !important}
+tr.ot th.wk em{display:inline-block;margin-left:8px;transform:rotate(-7deg);font:900 13px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-style:normal;letter-spacing:1px;color:#d9362b;border:2px solid #d9362b;border-radius:4px;padding:1px 4px;vertical-align:middle}
+tfoot td,tfoot th{border-top:2px solid #1d1c1a;padding:8px 4px;color:#1d1c1a;font-weight:800}
+.sig{display:flex;align-items:flex-end;gap:14px;margin-top:28px;color:#6f6a60}
+.sig .line{flex:1;border-bottom:1.5px solid #1d1c1a;height:23px}
+.foot{display:flex;justify-content:space-between;margin-top:21px;font-size:16px;letter-spacing:2px;color:#6f6a60}
+.foot span:first-child{color:#1d1c1a;font-weight:700;letter-spacing:0;font-size:20px}
+</style></head><body>
+<div class="sheet" style="left:60px;top:60px;width:960px;height:1800px;transform:rotate(.8deg)">
+<div class="paper" style="background:#efe5cc;border-radius:6px;padding:51px 46px 32px">
+ <div class="hole"></div>
+ <div class="tt">TIME CARD</div>
+ <div class="meta"><span>NAME <b>your agents</b></span><span>PERIOD <b>MAR 2 – NOV 27 2026</b></span></div>
+ <div class="meta"><span>SUPERVISOR <b>you</b></span><span>PAID IN <b>65.0B tokens</b></span></div>
+ <table><thead><tr><th class="wk">2 WKS FROM</th><th>CLAUDE</th><th>CODEX</th><th>CURSOR</th><th>GROK</th><th>OPENCODE</th><th class="tot">TOTAL</th></tr></thead>
+ <tbody><tr><th class="wk">MAR 02</th><td style="opacity:0.65">10</td><td style="opacity:0.55">4.4</td><td style="opacity:0.40">0.3</td><td style="opacity:0.42">0.6</td><td style="opacity:0.39">0.1</td><td class="tot">22</td></tr><tr><th class="wk">MAR 16</th><td style="opacity:0.57">5.3</td><td style="opacity:0.46">1.4</td><td style="opacity:0.42">0.6</td><td style="opacity:0.37">0.1</td><td class="nil">·</td><td class="tot">9.9</td></tr><tr><th class="wk">MAR 30</th><td style="opacity:0.74">18</td><td style="opacity:0.55">4.3</td><td style="opacity:0.41">0.4</td><td class="nil">·</td><td style="opacity:0.39">0.2</td><td class="tot">31</td></tr><tr><th class="wk">APR 13</th><td style="opacity:0.92">36</td><td style="opacity:0.53">3.5</td><td style="opacity:0.45">1.1</td><td style="opacity:0.42">0.6</td><td class="nil">·</td><td class="tot">57</td></tr><tr><th class="wk">APR 27</th><td style="opacity:0.89">33</td><td style="opacity:0.49">2.2</td><td style="opacity:0.44">1.0</td><td style="opacity:0.42">0.6</td><td class="nil">·</td><td class="tot">54</td></tr><tr><th class="wk">MAY 11</th><td style="opacity:0.79">21</td><td style="opacity:0.53">3.8</td><td style="opacity:0.45">1.0</td><td class="nil">·</td><td class="nil">·</td><td class="tot">33</td></tr><tr><th class="wk">MAY 25</th><td style="opacity:0.75">18</td><td style="opacity:0.47">1.8</td><td style="opacity:0.43">0.8</td><td style="opacity:0.41">0.4</td><td class="nil">·</td><td class="tot">31</td></tr><tr><th class="wk">JUN 08</th><td style="opacity:0.73">17</td><td style="opacity:0.47">1.6</td><td style="opacity:0.47">1.5</td><td style="opacity:0.44">0.9</td><td style="opacity:0.38">0.1</td><td class="tot">35</td></tr><tr><th class="wk">JUN 22</th><td style="opacity:0.90">34</td><td style="opacity:0.58">6.1</td><td style="opacity:0.46">1.3</td><td style="opacity:0.42">0.6</td><td class="nil">·</td><td class="tot">55</td></tr><tr><th class="wk">JUL 06</th><td style="opacity:0.80">23</td><td class="nil">·</td><td style="opacity:0.46">1.4</td><td class="nil">·</td><td style="opacity:0.37">0.1</td><td class="tot">34</td></tr><tr><th class="wk">JUL 20</th><td style="opacity:0.89">33</td><td style="opacity:0.49">2.1</td><td style="opacity:0.40">0.3</td><td class="nil">·</td><td style="opacity:0.37">0.1</td><td class="tot">49</td></tr><tr><th class="wk">AUG 03</th><td style="opacity:0.87">31</td><td style="opacity:0.59">6.7</td><td style="opacity:0.49">2.1</td><td class="nil">·</td><td style="opacity:0.42">0.5</td><td class="tot">51</td></tr><tr><th class="wk">AUG 17</th><td style="opacity:0.85">28</td><td style="opacity:0.56">5.1</td><td style="opacity:0.48">1.9</td><td style="opacity:0.45">1.1</td><td style="opacity:0.41">0.5</td><td class="tot">41</td></tr><tr><th class="wk">AUG 31</th><td style="opacity:0.90">34</td><td style="opacity:0.51">3.1</td><td style="opacity:0.49">2.3</td><td style="opacity:0.42">0.5</td><td style="opacity:0.46">1.5</td><td class="tot">57</td></tr><tr><th class="wk">SEP 14</th><td style="opacity:0.94">39</td><td style="opacity:0.64">9.3</td><td style="opacity:0.50">2.5</td><td class="nil">·</td><td style="opacity:0.42">0.6</td><td class="tot">78</td></tr><tr class="ot"><th class="wk">SEP 28<em>OVERTIME</em></th><td style="opacity:0.96">42</td><td style="opacity:0.70">14</td><td style="opacity:0.51">2.9</td><td style="opacity:0.43">0.7</td><td style="opacity:0.41">0.4</td><td class="tot">79</td></tr><tr><th class="wk">OCT 12</th><td style="opacity:0.97">43</td><td style="opacity:0.59">6.6</td><td style="opacity:0.46">1.4</td><td style="opacity:0.41">0.4</td><td style="opacity:0.39">0.2</td><td class="tot">74</td></tr><tr><th class="wk">OCT 26</th><td style="opacity:1.00">48</td><td style="opacity:0.63">8.7</td><td style="opacity:0.43">0.8</td><td style="opacity:0.44">1.0</td><td class="nil">·</td><td class="tot">79</td></tr><tr><th class="wk">NOV 09</th><td style="opacity:0.99">46</td><td style="opacity:0.67">12</td><td style="opacity:0.52">3.1</td><td style="opacity:0.44">1.0</td><td class="nil">·</td><td class="tot">75</td></tr><tr><th class="wk">NOV 23</th><td style="opacity:0.49">2.2</td><td style="opacity:0.40">0.3</td><td style="opacity:0.39">0.2</td><td style="opacity:0.40">0.2</td><td class="nil">·</td><td class="tot">4.0</td></tr></tbody>
+ <tfoot><tr><th class="wk">TOTAL</th><td>563</td><td>97</td><td>27</td><td>8.6</td><td>4.2</td><td class="tot">951h</td></tr></tfoot></table>
+ <div class="sig"><span>APPROVED BY</span><span class="line"></span><span style="color:#6f6a60">your agent, probably</span></div>
+ <div class="foot"><span>codewrapped.ai</span><span>DO NOT FOLD, SPINDLE OR MUTILATE</span></div>
+</div></div></body></html>

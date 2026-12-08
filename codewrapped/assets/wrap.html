@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your codewrapped</title>
+<meta name="theme-color" content="#161514">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23161514%22/%3E%3Cpath%20d%3D%22M8%205h16v21l-2-1.6-2%201.6-2-1.6-2%201.6-2-1.6-2%201.6-2-1.6-2%201.6z%22%20fill%3D%22%23f4f0e6%22/%3E%3Cpath%20d%3D%22M11%2010h10M11%2013.5h10M11%2017h6%22%20stroke%3D%22%23161514%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2218%22%20r%3D%223%22%20fill%3D%22%23d9362b%22/%3E%3C/svg%3E">
+<!-- generated locally by codewrapped from your own logs. nothing here was uploaded. -->
+<style>
+:root{
+  --desk:#161514;--paper:#f4f0e6;--card:#efe5cc;--ink:#1d1c1a;--muted:#6f6a60;--rule:#cfc7b4;--stamp:#d9362b;
+  --dim:rgba(244,240,230,.64);--faint:rgba(244,240,230,.4);--line:rgba(244,240,230,.12);
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,"DejaVu Sans Mono",Consolas,monospace;
+  --sans:"Helvetica Neue","SF Pro Display",Inter,-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--desk);color:var(--paper);font-family:var(--mono);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+::selection{background:var(--stamp);color:var(--paper)}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:3px}
+.h{font-family:var(--sans);font-weight:800;letter-spacing:-.035em;line-height:.95}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--stamp);font-weight:700}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+
+/* ---------------------------------------------------------------- hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:680px;overflow:hidden;background:radial-gradient(60% 55% at 50% 45%,#1d1b18 0%,#121110 70%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chrome{position:absolute;z-index:3}
+.top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--sans);font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo small{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--faint);letter-spacing:0;margin-left:6px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,240,230,.22);
+  background:rgba(22,21,20,.45);text-decoration:none;font-size:13px;color:var(--paper);transition:background .2s,border-color .2s;cursor:pointer;white-space:nowrap}
+.pill:hover{background:rgba(244,240,230,.1);border-color:rgba(244,240,230,.4)}
+.pill.solid{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+.pill.solid:hover{background:#fff}
+.side{top:43%;transform:translateY(-50%);width:300px}
+.side.left{left:32px}
+.side.right{right:32px}
+.side .h{font-size:clamp(34px,3.3vw,48px);margin:14px 0 14px}
+.side p{color:var(--dim);font-size:14px}
+.facts{list-style:none;margin-top:22px;border-top:1px solid var(--line);font-size:13px}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+.facts li b{color:var(--paper);font-weight:600}
+.shares{display:grid;gap:10px;margin-top:16px}
+.shares .pill{width:100%;justify-content:space-between}
+.dl{list-style:none;margin-top:18px;font-size:13px}
+.dl li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+.dl a{color:var(--paper)}
+.dl span{color:var(--faint)}
+.muted{color:var(--faint);font-size:12.5px;margin-top:14px}
+.muted code{color:var(--dim)}
+
+.hero-phone{position:absolute;z-index:3;left:50%;top:47%;transform:translate(-50%,-50%)}
+
+/* ---------------------------------------------------------------- cards picker */
+.sec{padding:110px 0;position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:40px}
+.sec-head .h{font-size:clamp(44px,6vw,84px);margin-top:14px}
+.sec-head p{max-width:380px;color:var(--dim)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,240,230,.22);background:transparent;cursor:pointer;font-size:13px;display:inline-flex;gap:8px;align-items:center}
+.tab small{color:var(--faint);font-size:12px}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+.tab[aria-selected="true"] small{color:var(--muted)}
+.where{font-size:12.5px;color:var(--faint);margin-bottom:30px;min-height:20px}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 22px;align-items:start}
+.tile{margin:0}
+.fit{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#100f0e;box-shadow:0 0 0 1px var(--line),0 30px 50px -24px rgba(0,0,0,.8)}
+.fit iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.tile figcaption{margin-top:14px;font-size:13px}
+.tile figcaption b{display:block;font-weight:600}
+.tile figcaption span{display:block;color:var(--faint);margin-top:2px}
+
+footer{padding:60px 0 40px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer b{color:var(--paper);font-weight:600}
+.empty{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--desk);z-index:99}
+
+@media (max-width:1279px),(max-height:699px){
+  .hero{height:auto;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:88px 24px 48px}
+  .side{position:relative;top:auto;transform:none;left:auto!important;right:auto!important;width:100%;max-width:520px;z-index:3}
+  .side.left{order:1;text-align:center}
+  .side.left .facts{display:none}
+  .hero-phone{position:relative;left:auto;top:auto;transform:none;order:2;margin:26px 0 64px;--pw:min(400px,calc(100vw - 32px),calc((100svh - 220px) * 9 / 16))}
+  .side.right{order:3}
+  .deck{grid-template-columns:repeat(var(--n,4),minmax(240px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;margin:0 -32px;padding-left:32px;padding-right:32px}
+  .tile{scroll-snap-align:start}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:18px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .top{padding:16px}
+  .logo small{display:none}
+  .hero{padding:76px 16px 40px}
+  .deck{grid-template-columns:repeat(var(--n,4),78%);margin:0 -16px;padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="chrome top">
+    <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2h16v19l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" fill="#f4f0e6"/><path d="M8.5 7h9M8.5 10.5h9M8.5 14h5" stroke="#161514" stroke-width="1.6"/><circle cx="17.5" cy="14.5" r="2.4" fill="#d9362b"/></svg>codewrapped<small id="toplabel"></small></a>
+    <a class="pill" href="#cards">All the cards ↓</a>
+  </div>
+
+  <div class="chrome side left">
+    <div class="kicker" id="kick">Your wrap</div>
+    <h1 class="h">Your wrap is ready.</h1>
+    <p>Tap through it, then grab the cards below. Printed from your own logs, on this machine.</p>
+    <ul class="facts" id="facts"></ul>
+  </div>
+
+  <div class="phone hero-phone">
+    <div class="screen" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Your wrap. Tap the right side or press the right arrow for the next page, left for the previous; hold to pause.">
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <div class="shead" aria-hidden="true"><b>codewrapped</b><span class="paused">❚❚ PAUSED</span><span id="slabel"></span></div>
+    </div>
+  </div>
+
+  <div class="chrome side right">
+    <div class="kicker">Post it</div>
+    <div class="shares">
+      <a class="pill solid" id="shareX" target="_blank" rel="noopener">Post on X <span>↗</span></a>
+      <a class="pill" id="shareBsky" target="_blank" rel="noopener">Post on Bluesky <span>↗</span></a>
+      <button class="pill" type="button" id="copyText">Copy the text <span>⧉</span></button>
+    </div>
+    <ul class="dl" id="dl"></ul>
+  </div>
+</header>
+
+<main>
+<section class="sec" id="cards">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="kicker">Your cards</div><h2 class="h"><span id="formsWord">Twelve</span> forms.<br>Three sizes.</h2></div>
+      <p>Pick a size, pick a form, post it. Every card was rendered on this machine from your logs, and every one of them is about you.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Card size">
+      <button class="tab" role="tab" type="button" data-size="portrait">Portrait <small>4:5</small></button>
+      <button class="tab" role="tab" type="button" data-size="square">Square <small>1:1</small></button>
+      <button class="tab" role="tab" type="button" data-size="story">Story <small>9:16</small></button>
+    </div>
+    <p class="where" id="where" aria-live="polite"></p>
+    <div class="deck" id="deck" role="tabpanel"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span><b>generated locally from your logs. nothing was uploaded.</b></span><span>codewrapped · MIT · not affiliated with any agent vendor</span></div>
+</footer>
+
+<script>/*__STORY_JS__*/</script>
+<script>
+(() => {
+"use strict";
+const STATS = /*__STATS__*/null;
+const FILES = /*__FILES__*/null;
+const $ = s => document.querySelector(s);
+if (!STATS || !window.CW) {
+  document.body.insertAdjacentHTML("beforeend", '<div class="empty"><div><div class="kicker">codewrapped</div><p style="margin-top:12px;color:rgba(244,240,230,.64)">This is the template. Run <code>codewrapped</code> and it opens your wrap.</p></div></div>');
+  return;
+}
+const S = STATS, F = FILES || {}, { esc, commas, big, hrs, word } = CW.fmt;
+const f = CW.facts(S), C = CW.cards(F), top = f.agents[0];
+
+/* ------------------------------------------------------------------ header + side columns */
+document.title = `Your codewrapped · ${f.label}`;
+$("#toplabel").textContent = f.label;
+$("#slabel").textContent = f.label;
+$("#kick").textContent = `Your wrap · ${f.label}`;
+$("#facts").innerHTML = [["Hours", hrs(f.hours)], ["Sessions", commas(f.sessions)], ["Tokens", big(f.tokens)], ["Streak", `${f.streak} days`], ["Agents", String(f.agents.length)]]
+  .map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("");
+
+/* ------------------------------------------------------------------ the story: every page, ending on share */
+const SHARE = `<div class="copy" style="bottom:10cqw"><div class="kick">That's a wrap</div><div class="big">Post the evidence.</div><div class="note">Nothing leaves your machine unless you post it.</div><div class="acts"><a class="pill solid" data-share="x" target="_blank" rel="noopener">Post on X ↗</a><a class="pill" data-share="bsky" target="_blank" rel="noopener">Bluesky ↗</a><button type="button" class="pill" data-replay>↺ Replay</button></div></div>`;
+CW.mountPlayer($("#player"), CW.buildStory(S, F, { share: SHARE }), { facts: f });
+
+/* ------------------------------------------------------------------ sharing: only what you choose to post */
+const shareText = [
+  f.hours >= 1 ? `I spent ${hrs(f.hours)} hours with my coding agents${f.yearWord ? ` in ${f.yearWord}` : ""}.` : `My coding agents and I had a quiet year.`,
+  f.arch ? `Apparently I'm ${f.arch.name}.` : "",
+  top && f.agents.length > 1 ? `${top.name} basically lives with me now.` : top ? `Just me and ${top.name}.` : "",
+  f.noCount ? `I told it “no” ${commas(f.noCount)} times.` : "",
+  f.rightCount ? `It said I was absolutely right ${commas(f.rightCount)} times.` : "",
+  "Wrapped with https://codewrapped.ai",
+].filter(Boolean).join(" ");
+const shareUrl = { x: "https://x.com/intent/post?text=" + encodeURIComponent(shareText), bsky: "https://bsky.app/intent/compose?text=" + encodeURIComponent(shareText) };
+$("#shareX").href = shareUrl.x; $("#shareBsky").href = shareUrl.bsky;
+document.querySelectorAll("[data-share]").forEach(a => a.href = shareUrl[a.dataset.share]);
+$("#copyText").addEventListener("click", async () => {
+  const b = $("#copyText");
+  try { await navigator.clipboard.writeText(shareText); b.firstChild.textContent = "Copied "; } catch (e) { b.firstChild.textContent = "Copy failed "; }
+  setTimeout(() => b.firstChild.textContent = "Copy the text ", 1600);
+});
+
+/* ------------------------------------------------------------------ downloads + the cards picker */
+const pngs = new Set((F.png || []).map(String)), rendered = F.size || null;
+[...pngs].forEach(p => {
+  const m = /png\/([a-z]+)-([a-z]+)\.png$/.exec(p); if (!m) return;
+  $("#dl").insertAdjacentHTML("beforeend", `<li><a href="${esc(p)}" download>${esc(C.title(m[1]))} ↓</a><span>${esc(m[2])} PNG</span></li>`);
+});
+
+const SIZES = {
+  portrait: { w: 1080, h: 1350, where: "1080 × 1350 · feed posts on X, LinkedIn, Instagram, Bluesky" },
+  square: { w: 1080, h: 1080, where: "1080 × 1080 · Slack, Discord, the Instagram grid, your group chat" },
+  story: { w: 1080, h: 1920, where: "1080 × 1920 · Instagram and TikTok stories, Reels, your lock screen" },
+};
+const tabs = [...document.querySelectorAll(".tab")], deck = $("#deck");
+$("#formsWord").parentElement.innerHTML = `${word(C.list.length)} form${C.list.length === 1 ? "" : "s"}.<br>Three sizes.`;
+deck.style.setProperty("--n", C.list.length);
+deck.innerHTML = C.list.map(n => `<figure class="tile" data-card="${esc(n)}"><div class="fit"></div><figcaption><b>${esc(C.title(n))}</b><span>${esc(C.caption(n))}</span></figcaption></figure>`).join("");
+function showSize(size) {
+  const z = SIZES[size];
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.size === size ? "true" : "false"));
+  $("#where").textContent = z.where;
+  deck.querySelectorAll(".tile").forEach(tile => {
+    const card = tile.dataset.card, box = tile.querySelector(".fit");
+    box.style.aspectRatio = `${z.w} / ${z.h}`;
+    CW.mountFrame(box, `cards/${card}-${size}.html`, `${C.title(card)}, ${size} size`, z.w, z.h);
+  });
+}
+tabs.forEach(t => t.addEventListener("click", () => showSize(t.dataset.size)));
+document.querySelector(".tabs").addEventListener("keydown", ev => {
+  const i = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
+  if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { const n = tabs[(i + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length]; showSize(n.dataset.size); n.focus(); ev.preventDefault(); }
+});
+const q = CW.params.get("size");
+showSize(SIZES[q] ? q : (SIZES[rendered] ? rendered : "portrait"));
+
+/* ------------------------------------------------------------------ the desk the phone stands on */
+CW.desk($("#scene"), $(".hero-phone"), { avoid: ".side.right" });
+})();
+</script>
+</body>
+</html>

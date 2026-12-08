@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.paper{font-size:18px;line-height:1.3;display:flex;flex-direction:column}
+.hole{position:absolute;left:50%;top:13px;width:47px;height:16px;margin-left:-23px;border-radius:18px;background:#161514}
+.tt{font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;font-size:54px;letter-spacing:-1px;line-height:1;margin-top:7px}
+.meta{display:flex;justify-content:space-between;color:#6f6a60;margin-top:9px;border-bottom:1.5px solid #1d1c1a;padding-bottom:5px}
+.meta b{color:#1d1c1a;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:18px;table-layout:fixed;flex:1}
+th,td{border:1.5px solid #cfc7b4;text-align:center;padding:0 4px;white-space:nowrap;overflow:hidden}
+thead th{font-size:14px;color:#6f6a60;font-weight:600;padding:6px 4px;border-bottom:2px solid #1d1c1a}
+th.wk{text-align:left;color:#6f6a60;font-weight:500;width:24%;font-size:15px}
+td{font-weight:700;color:#1d1c1a}
+td.nil{color:#cfc7b4;font-weight:400}
+td.tot,th.tot{border-left:2px solid #1d1c1a;width:17%}
+tr.ot td,tr.ot th.wk{color:#d9362b;opacity:1 !important}
+tr.ot th.wk em{display:inline-block;margin-left:8px;transform:rotate(-7deg);font:900 10px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-style:normal;letter-spacing:1px;color:#d9362b;border:2px solid #d9362b;border-radius:4px;padding:1px 4px;vertical-align:middle}
+tfoot td,tfoot th{border-top:2px solid #1d1c1a;padding:6px 4px;color:#1d1c1a;font-weight:800}
+.sig{display:flex;align-items:flex-end;gap:14px;margin-top:22px;color:#6f6a60}
+.sig .line{flex:1;border-bottom:1.5px solid #1d1c1a;height:18px}
+.foot{display:flex;justify-content:space-between;margin-top:16px;font-size:13px;letter-spacing:2px;color:#6f6a60}
+.foot span:first-child{color:#1d1c1a;font-weight:700;letter-spacing:0;font-size:15px}
+</style></head><body>
+<div class="sheet" style="left:60px;top:60px;width:960px;height:960px;transform:rotate(.8deg)">
+<div class="paper" style="background:#efe5cc;border-radius:6px;padding:40px 36px 25px">
+ <div class="hole"></div>
+ <div class="tt">TIME CARD</div>
+ <div class="meta"><span>NAME <b>your models (responses)</b></span><span>PERIOD <b>MAR 2 – NOV 27 2026</b></span></div>
+ <div class="meta"><span>SUPERVISOR <b>you</b></span><span>PAID IN <b>65.0B tokens</b></span></div>
+ <table><thead><tr><th class="wk">3 WKS FROM</th><th>OPUS 5.5</th><th>GPT-6.1 SO</th><th>GROK 4.7 B</th><th class="tot">TOTAL</th></tr></thead>
+ <tbody><tr><th class="wk">MAR 02</th><td style="opacity:0.63">926</td><td style="opacity:0.50">269</td><td style="opacity:0.44">87</td><td class="tot">1.28K</td></tr><tr><th class="wk">MAR 23</th><td style="opacity:0.72">1.65K</td><td style="opacity:0.55">481</td><td style="opacity:0.46">156</td><td class="tot">2.29K</td></tr><tr><th class="wk">APR 13</th><td style="opacity:0.88">3.35K</td><td style="opacity:0.64">979</td><td style="opacity:0.51">323</td><td class="tot">4.66K</td></tr><tr><th class="wk">MAY 04</th><td style="opacity:0.81">2.56K</td><td style="opacity:0.60">747</td><td style="opacity:0.49">245</td><td class="tot">3.55K</td></tr><tr><th class="wk">MAY 25</th><td style="opacity:0.74">1.83K</td><td style="opacity:0.56">533</td><td style="opacity:0.47">174</td><td class="tot">2.54K</td></tr><tr><th class="wk">JUN 15</th><td style="opacity:0.86">3.17K</td><td style="opacity:0.63">922</td><td style="opacity:0.51">304</td><td class="tot">4.39K</td></tr><tr><th class="wk">JUL 06</th><td style="opacity:0.84">2.85K</td><td style="opacity:0.61">829</td><td style="opacity:0.50">272</td><td class="tot">3.95K</td></tr><tr><th class="wk">JUL 27</th><td style="opacity:0.82">2.63K</td><td style="opacity:0.60">765</td><td style="opacity:0.49">251</td><td class="tot">3.65K</td></tr><tr><th class="wk">AUG 17</th><td style="opacity:0.85">3.05K</td><td style="opacity:0.62">888</td><td style="opacity:0.51">293</td><td class="tot">4.23K</td></tr><tr><th class="wk">SEP 07</th><td style="opacity:0.94">4.17K</td><td style="opacity:0.67">1.21K</td><td style="opacity:0.53">397</td><td class="tot">5.78K</td></tr><tr><th class="wk">SEP 28</th><td style="opacity:0.96">4.40K</td><td style="opacity:0.68">1.28K</td><td style="opacity:0.54">421</td><td class="tot">6.10K</td></tr><tr class="ot"><th class="wk">OCT 19<em>OVERTIME</em></th><td style="opacity:1.00">5.07K</td><td style="opacity:0.70">1.48K</td><td style="opacity:0.55">487</td><td class="tot">7.03K</td></tr><tr><th class="wk">NOV 09</th><td style="opacity:0.87">3.24K</td><td style="opacity:0.63">941</td><td style="opacity:0.51">307</td><td class="tot">4.49K</td></tr></tbody>
+ <tfoot><tr><th class="wk">TOTAL</th><td>38.9K</td><td>11.3K</td><td>3.72K</td><td class="tot">53.9K</td></tr></tfoot></table>
+ <div class="sig"><span>APPROVED BY</span><span class="line"></span><span style="color:#6f6a60">your agent, probably</span></div>
+ <div class="foot"><span>codewrapped.ai</span><span>DO NOT FOLD, SPINDLE OR MUTILATE</span></div>
+</div></div></body></html>

@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>codewrapped — your coding agents, wrapped</title>
+<meta name="description" content="Spotify Wrapped for your coding agents. One command reads your local Claude Code, Codex, Cursor, Gemini, Antigravity, OpenCode, Hermes and Grok logs and prints twelve forms of paperwork about you: a receipt, a parking ticket, buzzword bingo, a performance review and more. Nothing leaves your machine.">
+<meta name="theme-color" content="#161514">
+<link rel="canonical" href="https://codewrapped.ai/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://codewrapped.ai/">
+<meta property="og:title" content="codewrapped — Spotify Wrapped for your coding agents">
+<meta property="og:description" content="Twelve forms of paperwork, from a receipt to a parking ticket to a performance review, printed from your local agent logs. Nothing leaves your machine.">
+<meta property="og:image" content="https://codewrapped.ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="codewrapped: a receipt, a parking ticket and a HELLO my name is badge, printed from your coding agents' logs">
+<meta property="og:site_name" content="codewrapped">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="codewrapped — Spotify Wrapped for your coding agents">
+<meta name="twitter:description" content="Twelve forms of paperwork about you, printed from your local agent logs. Nothing leaves your machine.">
+<meta name="twitter:image" content="https://codewrapped.ai/og.png">
+<meta name="twitter:image:alt" content="codewrapped: a receipt, a parking ticket and a HELLO my name is badge, printed from your coding agents' logs">
+<style>
+:root{
+  --desk:#161514;--desk2:#1d1b19;--paper:#f4f0e6;--card:#efe5cc;--ink:#1d1c1a;--muted:#6f6a60;--rule:#cfc7b4;--stamp:#d9362b;
+  --dim:rgba(244,240,230,.64);--faint:rgba(244,240,230,.4);--line:rgba(244,240,230,.12);
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,"DejaVu Sans Mono",Consolas,monospace;
+  --sans:"Helvetica Neue","SF Pro Display",Inter,-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--desk);color:var(--paper);font-family:var(--mono);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+::selection{background:var(--stamp);color:var(--paper)}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.h{font-family:var(--sans);font-weight:800;letter-spacing:-.035em;line-height:.95}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--stamp);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------------------------------------------------------------- hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:660px;overflow:hidden;background:radial-gradient(60% 55% at 50% 45%,#1d1b18 0%,#121110 70%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chrome{position:absolute;z-index:3}
+.top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--sans);font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo sup{font-family:var(--mono);font-size:9px;font-weight:400;color:var(--faint);margin-left:1px}
+.pills{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,240,230,.22);
+  background:rgba(22,21,20,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-decoration:none;font-size:13px;color:var(--paper);transition:background .2s,border-color .2s;cursor:pointer}
+.pill:hover{background:rgba(244,240,230,.1);border-color:rgba(244,240,230,.4)}
+.pill.solid{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+.pill.solid:hover{background:#fff}
+.nav{left:28px;top:50%;transform:translateY(-50%);width:260px;font-size:13px}
+.nav h4{font-weight:400;color:var(--faint);font-size:12px;margin:14px 0 6px}
+.nav a{display:flex;justify-content:space-between;text-decoration:none;padding:5px 0;color:var(--dim);transition:color .2s}
+.nav a span:last-child{color:var(--faint)}
+.nav a:hover{color:var(--paper)}
+.nav a:hover span:last-child{color:var(--stamp)}
+.pitch{right:28px;top:50%;transform:translateY(-68%);width:min(400px,calc(100% - 56px))}
+.pitch .h{font-size:clamp(32px,3.3vw,46px)}
+.pitch p{color:var(--dim);margin-top:14px;font-size:14px}
+.cmd{display:flex;align-items:stretch;margin-top:18px;border:1px solid rgba(244,240,230,.22);border-radius:12px;overflow:hidden;background:rgba(22,21,20,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cmd code{flex:1;min-width:0;padding:12px 14px;font-size:12.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;color:var(--paper)}
+.cmd code::-webkit-scrollbar{display:none}
+.cmd code b{color:var(--stamp);font-weight:400;user-select:none}
+.cmd button{border:0;border-left:1px solid rgba(244,240,230,.22);background:transparent;color:var(--paper);font-size:12px;padding:0 16px;cursor:pointer;letter-spacing:.06em}
+.cmd button:hover{background:rgba(244,240,230,.08)}
+.status{display:flex;align-items:baseline;gap:8px;margin-top:14px;font-size:12px;color:var(--faint)}
+.status a{color:var(--dim)}
+.status i{flex:none;width:7px;height:7px;border-radius:50%;background:#7fd18b;box-shadow:0 0 10px #7fd18b;animation:blink 2.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* ---------------------------------------------------------------- the phone (lives in the hero) */
+.hero-phone{position:absolute;z-index:3;left:50%;top:47%;transform:translate(-50%,-50%);--pw:min(380px,calc((100svh - 210px) * 9 / 16)) !important}
+.slide .stampy{color:var(--stamp)}
+.bars span.locked{background:repeating-linear-gradient(90deg,rgba(244,240,230,.28) 0 2px,transparent 2px 5px);opacity:.55}
+.screen.at-teaser .bars span.locked{opacity:1}
+.shead .lk{display:none;color:var(--stamp);letter-spacing:.1em}
+.screen.at-teaser .shead .yr{display:none}
+.screen.at-teaser .shead .lk{display:inline}
+.screen.at-teaser .shead .paused{display:none}
+
+.teaser{background:var(--desk)}
+.teaser .stack{position:absolute;inset:0}
+.teaser .ghost{position:absolute;top:9%;width:60%;aspect-ratio:9/16;border-radius:2cqw;overflow:hidden;filter:blur(5px) brightness(.72) saturate(.85);box-shadow:0 3cqw 8cqw rgba(0,0,0,.6)}
+.teaser .g1{left:-7%;transform:rotate(-10deg)}
+.teaser .g3{left:47%;transform:rotate(9deg)}
+.teaser .g2{left:20%;top:5%;transform:rotate(1deg);z-index:1}
+.teaser .ghost .card:after{display:none}
+.teaser .memo{position:absolute;left:5cqw;right:5cqw;bottom:5cqw;z-index:2;background:var(--paper);color:var(--ink);border-radius:2.4cqw;padding:6.4cqw 5.4cqw 5.2cqw;box-shadow:0 3cqw 9cqw rgba(0,0,0,.65)}
+.teaser .memo .mid{font-size:8.6cqw;margin-top:1.6cqw}
+.teaser .memo .note{color:var(--muted);font-size:3.5cqw;margin-top:3cqw}
+.teaser .redact{position:absolute;top:-4.6cqw;right:5cqw;transform:rotate(7deg);color:var(--stamp);background:var(--paper);border:.9cqw solid var(--stamp);border-radius:1.6cqw;padding:1.2cqw 2.6cqw;font-family:var(--sans);font-weight:900;font-size:4.6cqw;letter-spacing:.14em;line-height:1;box-shadow:inset 0 0 0 .6cqw var(--paper),inset 0 0 0 1.2cqw var(--stamp)}
+.teaser .cmd{margin-top:4cqw;border-color:rgba(29,28,26,.2);background:var(--desk);border-radius:2.6cqw}
+.teaser .cmd code{font-size:3.1cqw;padding:2.8cqw 3cqw}
+.teaser .cmd button{font-size:2.9cqw;padding:0 3.2cqw}
+.teaser .acts{display:flex;gap:2.2cqw;margin-top:3.4cqw}
+.teaser .acts .pill{height:9.4cqw;font-size:3.3cqw;padding:0 4cqw;color:var(--ink);background:transparent;border-color:rgba(29,28,26,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.teaser .acts .pill.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ---------------------------------------------------------------- your cards */
+.sec{padding:130px 0;position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:46px}
+.sec-head .h{font-size:clamp(44px,6.2vw,88px);margin-top:14px}
+.sec-head p{max-width:380px;color:var(--dim)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,240,230,.22);background:transparent;cursor:pointer;font-size:13px;display:inline-flex;gap:8px;align-items:center;transition:background .2s,color .2s,border-color .2s}
+.tab small{color:var(--faint);font-size:12px}
+.tab:hover{border-color:rgba(244,240,230,.45)}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
+.tab[aria-selected="true"] small{color:var(--muted)}
+.where{font-size:12.5px;color:var(--faint);margin-bottom:34px;min-height:20px}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:44px 22px;align-items:start}
+.tile{margin:0}
+.fit{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#100f0e;box-shadow:0 0 0 1px var(--line),0 30px 50px -24px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .fit{transform:translateY(-6px)}
+.fit iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.tile figcaption{margin-top:16px;font-size:13px}
+.tile figcaption b{display:block;font-weight:600}
+.tile figcaption span{display:block;color:var(--faint);margin-top:2px}
+
+/* ---------------------------------------------------------------- paper sections */
+.on-paper{background:var(--paper);color:var(--ink)}
+.on-paper .sec-head p,.on-paper .dimtxt{color:var(--muted)}
+.on-paper::before,.on-paper.torn-bottom::after{content:"";position:absolute;left:0;right:0;height:15px;background:var(--paper);z-index:1}
+.on-paper::before{top:-14px;clip-path:polygon(0 100%,2% 0,4% 100%,6% 0,8% 100%,10% 0,12% 100%,14% 0,16% 100%,18% 0,20% 100%,22% 0,24% 100%,26% 0,28% 100%,30% 0,32% 100%,34% 0,36% 100%,38% 0,40% 100%,42% 0,44% 100%,46% 0,48% 100%,50% 0,52% 100%,54% 0,56% 100%,58% 0,60% 100%,62% 0,64% 100%,66% 0,68% 100%,70% 0,72% 100%,74% 0,76% 100%,78% 0,80% 100%,82% 0,84% 100%,86% 0,88% 100%,90% 0,92% 100%,94% 0,96% 100%,98% 0,100% 100%)}
+.on-paper.torn-bottom::after{bottom:-14px;clip-path:polygon(0 0,2% 100%,4% 0,6% 100%,8% 0,10% 100%,12% 0,14% 100%,16% 0,18% 100%,20% 0,22% 100%,24% 0,26% 100%,28% 0,30% 100%,32% 0,34% 100%,36% 0,38% 100%,40% 0,42% 100%,44% 0,46% 100%,48% 0,50% 100%,52% 0,54% 100%,56% 0,58% 100%,60% 0,62% 100%,64% 0,66% 100%,68% 0,70% 100%,72% 0,74% 100%,76% 0,78% 100%,80% 0,82% 100%,84% 0,86% 100%,88% 0,90% 100%,92% 0,94% 100%,96% 0,98% 100%,100% 0)}
+
+.run{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:start}
+.run .h{font-size:clamp(44px,6vw,84px);margin:14px 0 22px}
+.flags{margin-top:30px;border-top:2px solid var(--ink)}
+.flags.installs div{grid-template-columns:1fr auto}
+.flags.installs code{overflow-wrap:anywhere}
+.flags div{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:10px 0;border-bottom:1px dashed var(--rule);font-size:13.5px}
+.flags code{font-weight:700}
+.flags span{color:var(--muted)}
+.term{background:var(--desk);color:var(--paper);border-radius:14px;box-shadow:0 30px 60px -20px rgba(29,28,26,.45);overflow:hidden;font-size:13.5px}
+.term .bar{display:flex;gap:7px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:rgba(244,240,230,.18)}
+.term .bar i:first-child{background:var(--stamp)}
+.term .bar em{margin-left:auto;font-style:normal;font-size:11px;color:var(--faint)}
+.term pre{padding:22px 22px 26px;font-family:var(--mono);white-space:pre-wrap;word-break:break-word;line-height:1.75}
+.term .p{color:var(--stamp)}
+.term .d{color:var(--faint)}
+.term .c{display:inline-block;width:8px;height:15px;background:var(--paper);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+
+.staff{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.badge{position:relative;background:var(--card);color:var(--ink);border-radius:10px;padding:34px 20px 18px;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+.badge:nth-child(odd){transform:rotate(-.8deg)}
+.badge:nth-child(even){transform:rotate(.7deg)}
+.badge:hover{transform:rotate(0) translateY(-4px)}
+.badge:before{content:"";position:absolute;top:12px;left:50%;width:34px;height:8px;margin-left:-17px;border-radius:8px;background:var(--desk)}
+.badge small{display:block;font-size:10px;letter-spacing:.2em;color:var(--muted)}
+.badge strong{display:block;font-family:var(--sans);font-weight:800;font-size:26px;letter-spacing:-.03em;margin:4px 0 10px;line-height:1}
+.badge p{font-size:12.5px;line-height:1.45;min-height:54px}
+.badge .meta{display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px dashed var(--rule);font-size:10.5px;color:var(--muted)}
+.badge.new .meta b{color:var(--stamp)}
+
+.hr{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}
+.hr .h{font-size:clamp(44px,5.6vw,78px);margin-top:14px}
+.policy{list-style:none;margin-top:28px;border-top:2px solid var(--ink)}
+.policy li{padding:12px 0;border-bottom:1px dashed var(--rule);display:flex;gap:14px}
+.policy li:before{content:"✕";color:var(--stamp);font-weight:700}
+.folder{position:relative;margin-top:44px;background:var(--card);border-radius:4px 14px 8px 8px;box-shadow:0 24px 40px -22px rgba(29,28,26,.55);transform:rotate(-1.6deg);padding:30px 28px 34px;max-width:420px}
+.folder:before{content:"";position:absolute;top:-18px;left:0;width:42%;height:24px;background:var(--card);border-radius:10px 14px 0 0}
+.folder .lab{font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.folder .ttl{font-family:var(--sans);font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1;margin-top:8px}
+.folder .lines{display:grid;gap:12px;margin-top:40px}
+.folder .lines i{height:2px;background:var(--rule)}
+.bigstamp{position:absolute;right:8%;top:38%;transform:rotate(-12deg);color:var(--stamp);border:4px solid var(--stamp);border-radius:10px;padding:8px 16px;
+  font-family:var(--sans);font-weight:900;font-size:clamp(22px,2.6vw,32px);letter-spacing:.06em;line-height:1;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 6px var(--stamp);opacity:.9}
+.faq details{border-bottom:1px dashed var(--rule)}
+.faq details:first-of-type{border-top:2px solid var(--ink)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-family:var(--sans);font-weight:800;font-size:clamp(19px,2vw,24px);letter-spacing:-.02em;line-height:1.15}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-family:var(--mono);font-weight:400;color:var(--stamp);transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;color:var(--muted)}
+.faq code{background:rgba(29,28,26,.07);padding:1px 6px;border-radius:4px;color:var(--ink)}
+
+footer{position:relative;overflow:hidden;padding:120px 0 34px}
+#carpet{position:absolute;left:0;right:0;top:0;width:100%;height:100%;display:block;opacity:.9}
+footer .wrap{position:relative}
+.foot-big{font-family:var(--sans);font-weight:800;letter-spacing:-.06em;line-height:.8;font-size:min(13.4vw,196px);color:var(--paper)}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;margin-top:38px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint)}
+.foot-row nav{display:flex;flex-wrap:wrap;gap:22px}
+.foot-row a{text-decoration:none;color:var(--dim)}
+.foot-row a:hover{color:var(--paper)}
+.joke{margin-bottom:56px;font-size:13px;color:var(--dim);max-width:520px}
+.joke b{color:var(--stamp);font-weight:400}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:1279px),(max-height:699px){
+  /* the hero stops being a fixed stage: headline, phone, then the pitch */
+  .hero{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:92px 32px 44px}
+  .hero-phone{position:relative;left:auto;top:auto;transform:none;order:2;margin:26px 0 72px;--pw:min(400px,calc(100vw - 32px),calc((100svh - 240px) * 9 / 16)) !important}
+  .pitch{display:contents}
+  .pitch > *{position:relative;z-index:3;width:100%;max-width:560px}
+  .pitch .h{order:1;text-align:center;font-size:clamp(30px,7vw,46px)}
+  .pitch .h{text-shadow:0 0 14px var(--desk),0 0 28px var(--desk),0 0 4px var(--desk)}
+  .pitch p{order:3;margin-top:0}
+  .pitch .cmd{order:4}
+  .pitch .status{order:5}
+  .nav{display:none}
+  .deck{grid-template-columns:repeat(var(--n,4),minmax(240px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;margin:0 -32px;padding-left:32px;padding-right:32px;scroll-padding:0 32px}
+  .tile{scroll-snap-align:start}
+  .staff{grid-template-columns:repeat(2,1fr)}
+  .run,.hr{grid-template-columns:1fr}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:18px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .sec{padding:96px 0}
+  .top{padding:16px}
+  .pill.ghost{display:none}
+  .hero{padding:80px 16px 36px}
+  .deck{grid-template-columns:repeat(var(--n,4),78%);margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding:0 16px}
+  .staff{grid-template-columns:1fr}
+  .flags div{grid-template-columns:1fr;gap:2px}
+  .badge p{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .status i,.term .c{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ hero -->
+<header class="hero" id="top">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="phone hero-phone">
+    <div class="screen" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Sample wrap, first three pages. Tap the right side or press the right arrow for the next page, left for the previous; hold to pause.">
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <div class="shead" aria-hidden="true"><b>codewrapped</b><span class="paused">❚❚ PAUSED</span><span class="yr" data-s="label">2026</span><span class="lk"><svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><rect x=".5" y="4.2" width="8" height="5.3" rx="1" fill="#d9362b"/><path d="M2.3 4.4V3a2.2 2.2 0 0 1 4.4 0v1.4" fill="none" stroke="#d9362b" stroke-width="1.3"/></svg><span data-s="locked">15</span> LOCKED</span></div>
+
+      <div class="slide teaser" data-dur="0" data-id="teaser" role="group" aria-label="The rest is yours">
+        <div class="stack" aria-hidden="true">
+          <div class="ghost g1"><div class="card" data-src="cards/bingo-story.html" data-title="Buzzword bingo, blurred preview"></div></div>
+          <div class="ghost g2"><div class="card" data-src="cards/badge-story.html" data-title="Personality badge, blurred preview"></div></div>
+          <div class="ghost g3"><div class="card" data-src="cards/citation-story.html" data-title="Parking ticket, blurred preview"></div></div>
+        </div>
+        <div class="memo">
+          <div class="redact">REDACTED</div>
+          <div class="kick">Pages 4–<span data-s="pages">18</span></div>
+          <div class="mid"><span data-s="locked">15</span> more pages.<br>The rest is yours.</div>
+          <div class="note">Your developer personality, employee of the year, a parking ticket, buzzword bingo, and a performance review with your name on it.</div>
+          <div class="cmd"><code id="cmd2"><b>$ </b>uvx codewrapped-cli</code><button type="button" data-copy="#cmd2" aria-label="Copy install command">COPY</button></div>
+          <div class="acts"><button type="button" class="pill" data-replay>↺ Replay</button><a class="pill solid" href="#cards">See all the cards ↓</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chrome top">
+    <a class="logo" href="#top" aria-label="codewrapped home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2h16v19l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" fill="#f4f0e6"/><path d="M8.5 7h9M8.5 10.5h9M8.5 14h5" stroke="#161514" stroke-width="1.6"/><circle cx="17.5" cy="14.5" r="2.4" fill="#d9362b"/></svg>
+      <span class="site-name">codewrapped</span><sup>™-ish</sup>
+    </a>
+    <div class="pills">
+      <a class="pill ghost" href="https://github.com/mikestangdevs/codewrapped" rel="noopener">GitHub ↗</a>
+      <a class="pill solid" href="#run">Get your wrap</a>
+    </div>
+  </div>
+
+  <nav class="chrome nav" aria-label="Sections">
+    <h4>What you get</h4>
+    <a href="#cards"><span>The cards</span><span><span data-s="ncards">12</span> forms × 3 sizes</span></a>
+    <a href="#run"><span>Install</span><span>one command</span></a>
+    <h4>The office</h4>
+    <a href="#staff"><span>Agents on staff</span><span>8 employees</span></a>
+    <a href="#hr"><span>Privacy &amp; FAQ</span><span>0 bytes out</span></a>
+  </nav>
+
+  <div class="chrome pitch">
+    <h1 class="h">Spotify Wrapped for your coding agents.</h1>
+    <p>Your agents are staff. You get the paperwork: a receipt, a parking ticket, buzzword bingo, your developer personality, and a performance review that roasts you <em>and</em> them.</p>
+    <div class="cmd">
+      <code id="cmd"><b>$ </b>uvx codewrapped-cli</code>
+      <button type="button" data-copy="#cmd" aria-label="Copy install command">COPY</button>
+    </div>
+    <div class="status"><i></i><span>opens your wrap in the browser · runs locally · 0 bytes uploaded · or <a href="#run">pipx / from source</a></span></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ your cards -->
+<section class="sec" id="cards">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="kicker">01 · Your cards</div><h2 class="h"><span data-s="ncardsWord">Twelve</span> forms.<br>Three sizes.</h2></div>
+      <p>Every run prints the same paperwork in the size you ask for. Pick one, post it, wait for the replies. These are live renders of the sample data above.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Card size">
+      <button class="tab" role="tab" type="button" data-size="portrait" aria-selected="true">Portrait <small>4:5</small></button>
+      <button class="tab" role="tab" type="button" data-size="square" aria-selected="false">Square <small>1:1</small></button>
+      <button class="tab" role="tab" type="button" data-size="story" aria-selected="false">Story <small>9:16</small></button>
+    </div>
+    <p class="where" id="where" aria-live="polite"></p>
+    <div class="deck" id="deck" role="tabpanel"></div>
+  </div>
+</section>
+
+<!-- ============================================================ run -->
+<section class="sec on-paper torn-bottom" id="run">
+  <div class="wrap run">
+    <div class="reveal">
+      <div class="kicker">02 · Clock in</div>
+      <h2 class="h">One command.<br>Zero uploads.</h2>
+      <p class="dimtxt">It reads every coding agent on your machine, prints your cards, and opens your wrap in the browser. Needs Python 3.9+ (standard library only); any Chromium browser renders the PNGs. Logs are read in parallel and cached, so the second run takes a couple of seconds.</p>
+      <div class="flags installs">
+        <div><code>uvx codewrapped-cli</code><span>recommended. nothing to install</span></div>
+        <div><code>pipx run codewrapped-cli</code><span>same thing, if you live in pipx</span></div>
+        <div><code>git clone https://github.com/mikestangdevs/codewrapped &amp;&amp; cd codewrapped &amp;&amp; python3 -m codewrapped</code><span>from source</span></div>
+      </div>
+      <div class="flags">
+        <div><code>--year 2025</code><span>a calendar year. or --all, or --since 7d</span></div>
+        <div><code>--size story</code><span>PNG size: portrait, square, story</span></div>
+        <div><code>--cards receipt,review</code><span>which cards get PNGs</span></div>
+        <div><code>--only claude,codex</code><span>read some agents, ignore the rest</span></div>
+        <div><code>--redact-projects</code><span>keep folder names off the cards</span></div>
+        <div><code>--serve</code><span>serve the page instead (headless boxes)</span></div>
+      </div>
+    </div>
+    <div class="term reveal" role="img" aria-label="Terminal running codewrapped, writing your wrap and its PNGs, then opening it in the browser">
+      <div class="bar"><i></i><i></i><i></i><em>~/codewrapped — zsh</em></div>
+<pre><span class="p">$</span> uvx codewrapped-cli --size story
+<span class="d">reading logs 2,114/2,114</span>
+wrote codewrapped-<span data-s="label">2026</span>/
+  index.html   <span class="d">your wrap, every card, every size</span>
+  png/receipt-story.png
+  png/badge-story.png
+  png/bingo-story.png
+  png/citation-story.png
+  png/review-story.png
+<span class="d">opening your wrap in the browser…</span>
+<span class="d"><span data-s="termline"></span></span>
+<span class="p">$</span> <span class="c"></span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ staff -->
+<section class="sec" id="staff">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="kicker">03 · Agents on staff</div><h2 class="h">Everyone you've<br>ever prompted.</h2></div>
+      <p>It finds each agent's local history on its own. Hours from agents running side by side count once, so your 3am multitasking doesn't pad the total.</p>
+    </div>
+    <div class="staff">
+      <div class="badge reveal"><small>STAFF · 001</small><strong>Claude Code</strong><p>Senior engineer. Has told you you're absolutely right more than your mother has.</p><div class="meta"><span>~/.claude</span><b>full access</b></div></div>
+      <div class="badge reveal"><small>STAFF · 002</small><strong>Codex</strong><p>Reads the entire repo before saying good morning.</p><div class="meta"><span>~/.codex</span><b>full access</b></div></div>
+      <div class="badge reveal new"><small>STAFF · 003</small><strong>Cursor</strong><p>New hire. Already got the corner office and the good chair.</p><div class="meta"><span>Cursor state</span><b>new hire</b></div></div>
+      <div class="badge reveal"><small>STAFF · 004</small><strong>Gemini CLI</strong><p>Enormous context window. Still asks what you meant.</p><div class="meta"><span>~/.gemini</span><b>full access</b></div></div>
+      <div class="badge reveal"><small>STAFF · 005</small><strong>Antigravity</strong><p>Keeps a diary. Encrypted. We read the timestamps anyway.</p><div class="meta"><span>~/.gemini/antigravity</span><b>partial</b></div></div>
+      <div class="badge reveal"><small>STAFF · 006</small><strong>OpenCode</strong><p>Open source, open late, open to any model you throw at it.</p><div class="meta"><span>opencode.db</span><b>full access</b></div></div>
+      <div class="badge reveal"><small>STAFF · 007</small><strong>Hermes</strong><p>Also runs your cron jobs. Those hours don't count. We checked.</p><div class="meta"><span>~/.hermes</span><b>full access</b></div></div>
+      <div class="badge reveal"><small>STAFF · 008</small><strong>Grok</strong><p>Spins up subagents like it's payroll day.</p><div class="meta"><span>~/.grok</span><b>full access</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ privacy + faq -->
+<section class="sec on-paper" id="hr">
+  <div class="wrap hr">
+    <div class="reveal">
+      <div class="kicker">04 · HR policy</div>
+      <h2 class="h">What happens in the office…</h2>
+      <ul class="policy">
+        <li>No network calls. No uploads. No telemetry.</li>
+        <li>Reads local log files only, read-only.</li>
+        <li>Cards show totals, never what you or an agent wrote.</li>
+        <li>Only word counts survive the read. The words don't.</li>
+        <li><span><code>--redact-projects</code> keeps folder names off the cards.</span></li>
+      </ul>
+      <div class="folder" aria-hidden="true">
+        <div class="lab">PERSONNEL FILE · YOU</div>
+        <div class="ttl">Your prompts</div>
+        <div class="bigstamp">CONFIDENTIAL</div>
+        <div class="lines"><i></i><i></i><i style="width:70%"></i></div>
+      </div>
+    </div>
+    <div class="faq reveal">
+      <div class="kicker" style="margin-bottom:22px">Questions from the break room</div>
+      <details><summary>Does anything leave my machine?</summary><p>No. It reads files on your disk, does arithmetic, and screenshots an HTML page with your local browser. There is no server. There is nothing to send it to.</p></details>
+      <details><summary>What do I need installed?</summary><p>Python 3.9 or newer and Chrome, Chromium, Edge or Brave. No pip installs, no node_modules. Set <code>CHROME=/path/to/browser</code> if it can't find one.</p></details>
+      <details><summary>How are “hours” counted?</summary><p>Inside a session, activity less than 30 minutes apart counts as one stretch. Stretches from parallel sessions and parallel agents are merged, so nothing is counted twice. It's time your agents were working, not time you were at the keyboard.</p></details>
+      <details><summary>How long does it take?</summary><p>The first run reads everything in parallel; gigabytes of logs take tens of seconds. After that it caches per file and only re-reads what changed, so reruns take a couple of seconds.</p></details>
+      <details><summary>The roast is mean. Is it accurate?</summary><p>It's exactly as accurate as your logs. Which is to say: painfully.</p></details>
+      <details><summary>My agent isn't on staff.</summary><p>Open an issue or a pull request with where it keeps its history. Each agent is one small reader function.</p></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <canvas id="carpet" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="joke reveal">No agents were harmed in the making of this receipt. Several were told <b>“no”</b>. One was told “no” <span data-s="no">642</span> times.</p>
+    <div class="foot-big site-name" aria-hidden="true">codewrapped</div>
+    <div class="foot-row">
+      <span>© 2026 · <span class="site-domain">codewrapped.ai</span> · MIT licensed · not affiliated with any agent vendor</span>
+      <nav aria-label="Footer">
+        <a href="https://github.com/mikestangdevs/codewrapped" rel="noopener">GitHub</a>
+        <a href="#cards">The cards</a>
+        <a href="#run">Install</a>
+        <a href="#top">Back to the office ↑</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script>/*__STORY_JS__*/
+/* codewrapped story player, shared by the wrap page the CLI writes and the codewrapped.ai landing page.
+   Both pages inline this file: the CLI at write time (view.write), the site at build time
+   (site/build_cards.py), so each page stays one self-contained file. Everything lives on window.CW:
+
+     CW.facts(S)                       numbers the pages talk about, derived once from the stats
+     CW.buildStory(S, F, {share})      the ordered list of pages for these stats (skips what's missing)
+     CW.mountPlayer(screen, pages, o)  turns a .screen into a tap-through story (o.playable, o.teaser)
+     CW.desk(canvas, phone, o)         the halftone desk scene the phone stands on
+     CW.mountFrame(box, src, ...)      a card iframe scaled to fit its box
+     CW.cards(F)                       {list, title(name), caption(name)} from FILES.cards / FILES.meta
+   Test hooks (URL): ?slide=N | last | teaser freezes on a page, ?speed=K plays K times faster
+   (even under reduced motion); .screen[data-state] says playing / paused / offscreen. */
+(() => {
+"use strict";
+const PAPER = [244, 240, 230], RED = [217, 54, 43];
+const params = new URLSearchParams(location.search);
+// ?speed= is a test hook, and also overrides reduced motion (headless browsers report it)
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches && !params.has("speed");
+
+/* ------------------------------------------------------------------ player styles */
+const CSS = `
+.phone{--pw:min(380px,calc((100svh - 210px) * 9 / 16));width:var(--pw);aspect-ratio:9/16;position:relative;border-radius:calc(var(--pw) * .1);padding:calc(var(--pw) * .028);
+  background:linear-gradient(160deg,#2a2724,#0d0c0b 60%);box-shadow:0 0 0 1px rgba(244,240,230,.14),0 50px 100px -30px rgba(0,0,0,.9),0 0 120px -20px rgba(217,54,43,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--pw) * .075);overflow:hidden;background:var(--desk);container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;outline:none}
+.screen:focus-visible{box-shadow:0 0 0 2px var(--stamp)}
+.bars{position:absolute;top:3.4cqw;left:3.4cqw;right:3.4cqw;display:flex;gap:.8cqw;z-index:6;pointer-events:none}
+.bars span{flex:1;height:.9cqw;min-height:2.5px;border-radius:2px;background:rgba(244,240,230,.26);overflow:hidden}
+.bars i{display:block;height:100%;width:0;background:var(--paper)}
+.shead{position:absolute;top:7.6cqw;left:4.2cqw;right:4.2cqw;display:flex;justify-content:space-between;align-items:center;z-index:6;font-size:3.1cqw;color:var(--dim);pointer-events:none}
+.shead b{font-family:var(--sans);font-weight:800;color:var(--paper);letter-spacing:-.02em;font-size:3.8cqw}
+.shead .paused{opacity:0;transition:opacity .2s;letter-spacing:.12em}
+.screen.is-paused .shead .paused{opacity:1}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.slide canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.slide .copy{position:absolute;left:7cqw;right:7cqw;z-index:2;pointer-events:none}
+.slide .kick{font-size:3.4cqw;letter-spacing:.2em;text-transform:uppercase;color:var(--stamp);font-weight:700}
+.slide .big{font-family:var(--sans);font-weight:800;letter-spacing:-.045em;line-height:.92;font-size:13cqw;margin-top:2.5cqw;overflow-wrap:anywhere}
+.slide .mid{font-family:var(--sans);font-weight:800;letter-spacing:-.035em;line-height:1;font-size:8.4cqw;margin-top:2cqw;overflow-wrap:anywhere}
+.slide .note{font-size:3.7cqw;line-height:1.45;color:var(--dim);margin-top:4cqw}
+.slide .note b{color:var(--paper);font-weight:600}
+.slide .card{position:absolute;inset:0;overflow:hidden;background:var(--desk)}
+.slide .card:after{content:"";position:absolute;left:0;right:0;top:0;height:17cqw;background:linear-gradient(rgba(22,21,20,.92),rgba(22,21,20,0));z-index:1}
+.slide .card iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.slide .tag{position:absolute;left:4.2cqw;bottom:4.2cqw;z-index:3;font-size:3cqw;color:var(--paper);background:rgba(22,21,20,.78);border:1px solid var(--line);padding:1cqw 2.4cqw;border-radius:99px;pointer-events:none}
+.slide .rows{position:absolute;left:7cqw;right:7cqw;top:43%;z-index:2;pointer-events:none}
+.slide .rows div{display:flex;justify-content:space-between;gap:3cqw;font-size:4.2cqw;height:10.6cqw;align-items:flex-start;color:var(--dim)}
+.slide .rows div:first-child{color:var(--paper)}
+.slide .rows div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slide .rows div b{font-weight:600;flex:none}
+.slide .finds{position:absolute;left:7cqw;right:7cqw;top:52%;z-index:2;pointer-events:none}
+.slide .finds div{display:grid;grid-template-columns:25cqw 1fr;gap:3cqw;align-items:baseline;padding:2.4cqw 0;border-top:1px solid var(--line);font-size:3.4cqw;color:var(--dim);line-height:1.35}
+.slide .finds b{font-family:var(--sans);font-weight:800;font-size:6.4cqw;letter-spacing:-.03em;color:var(--paper);line-height:1;overflow-wrap:anywhere}
+.slide .finds div:first-child b{color:var(--stamp)}
+.slide .finds b.long{font-size:4.6cqw;letter-spacing:-.02em}
+.slide .drumroll{transition:opacity .3s}
+.slide.revealed .drumroll{opacity:0}
+.slide .reveal{opacity:0;transform:translateY(3cqw) scale(.96);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.slide.revealed .reveal{opacity:1;transform:none}
+.slide .why{list-style:none;margin-top:3cqw;font-size:3.3cqw;color:var(--dim)}
+.slide .why li:before{content:"— ";color:var(--stamp)}
+.slide .acts{display:flex;flex-wrap:wrap;gap:2.2cqw;margin-top:4cqw;pointer-events:auto}
+.slide .acts .pill{height:9.6cqw;font-size:3.4cqw;padding:0 4cqw}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}`;
+{ // first in <head>, so each page's own CSS can override it
+  const st = document.createElement("style"); st.textContent = CSS; document.head.prepend(st);
+}
+
+/* ------------------------------------------------------------------ formatting */
+const num = v => (typeof v === "number" && isFinite(v)) ? v : 0;
+const big = n => { n = num(n); for (const [d, u] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (n >= d) { const v = n / d; return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : v.toFixed(0)) + u; } return Math.round(n).toLocaleString("en-US"); };
+const commas = n => Math.round(num(n)).toLocaleString("en-US");
+const hrs = h => { h = num(h); return h >= 100 ? commas(h) : h >= 10 ? h.toFixed(0) : h.toFixed(1); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
+const word = n => WORDS[n] || String(n);
+function prettyModel(m) { // claude-opus-5-5 -> Opus 5.5, gpt-6.1-sol -> GPT-6.1 Sol (mirrors card.pretty_model)
+  m = String(m || "").split("/").pop().replace(/^claude-/, "").replace(/^models\//, "");
+  const out = [];
+  for (const part of m.replace(/_/g, "-").split("-")) {
+    if (/^\d+$/.test(part) && out.length && /\d$/.test(out[out.length - 1])) out[out.length - 1] += "." + part;
+    else if (/^\d{8}$/.test(part)) continue;
+    else out.push(["gpt", "glm"].includes(part) ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1));
+  }
+  return out.join(" ").replace("GPT ", "GPT-");
+}
+
+/* ------------------------------------------------------------------ the numbers every page talks about */
+function facts(S) {
+  S = S || {};
+  const label = S.label || (S.year ? String(S.year) : "all time");
+  return {
+    label, yearWord: S.year ? String(S.year) : (label === "all time" ? "" : label),
+    hours: num(S.active_hours), sessions: num(S.sessions), tokens: num((S.tokens || {}).total),
+    agents: (S.agents || []).filter(a => num(a.hours) > 0 || num(a.sessions) > 0).sort((a, b) => num(b.hours) - num(a.hours)),
+    models: (S.models || []).filter(m => m && m[0]),
+    roasts: (S.roasts || []).filter(r => r && r.length >= 4),
+    noCount: num((S.meme || {}).total), rightCount: num((S.agent_tics || {}).absolutely_right),
+    streak: num(S.longest_streak_days),
+    arch: S.archetype && S.archetype.name ? S.archetype : null,
+  };
+}
+
+/* ------------------------------------------------------------------ card list + human titles (FILES.cards, FILES.meta from the CLI) */
+function cards(F) {
+  F = F || {};
+  const list = (Array.isArray(F.cards) && F.cards.length ? F.cards : ["receipt", "timecard", "models", "review"]).map(String);
+  const meta = F.meta || {};
+  return {
+    list, has: new Set(list),
+    title: n => (meta[n] && meta[n][0]) || n.charAt(0).toUpperCase() + n.slice(1),
+    caption: n => (meta[n] && meta[n][1]) || "another form, about you",
+  };
+}
+
+/* ------------------------------------------------------------------ scaled card iframes */
+function fitFrame(box) {
+  const f = box.querySelector("iframe");
+  if (f) f.style.transform = `scale(${box.clientWidth / (+f.dataset.w || 1080)})`;
+}
+const ro = "ResizeObserver" in window ? new ResizeObserver(es => es.forEach(e => fitFrame(e.target))) : null;
+function mountFrame(box, src, title, w, h) {
+  let f = box.querySelector("iframe");
+  if (!f) {
+    f = document.createElement("iframe");
+    f.loading = "lazy"; f.tabIndex = -1; f.setAttribute("scrolling", "no");
+    box.appendChild(f);
+    ro ? ro.observe(box) : addEventListener("resize", () => fitFrame(box));
+  }
+  f.title = title; f.dataset.w = w;
+  f.width = w; f.height = h; f.style.width = w + "px"; f.style.height = h + "px";
+  if (f.getAttribute("src") !== src) f.src = src;
+  fitFrame(box);
+}
+
+/* ------------------------------------------------------------------ halftone: paint a mask at one pixel per dot
+   (white = paper, pure red = stamp red), get a field of dots back */
+function halftone(canvas, draw, cellFrac = 1 / 46) {
+  const ctx = canvas.getContext("2d"), off = document.createElement("canvas"), o = off.getContext("2d", { willReadFrequently: true });
+  let W = 0, H = 0, dpr = 1, cell = 8, cols = 0, rows = 0;
+  function size() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return false;
+    W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    cell = Math.max(4.5, W * cellFrac); cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
+    off.width = cols; off.height = rows;
+    return true;
+  }
+  function render(t, p = 1) {
+    if (!cols && !size()) return;
+    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = "source-over";
+    o.fillStyle = "#000"; o.fillRect(0, 0, cols, rows);
+    draw(o, cols, rows, t, p);
+    const d = o.getImageData(0, 0, cols, rows).data;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const paper = new Path2D(), stamp = new Path2D(), half = cell / 2, maxR = cell * .45;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const k = (y * cols + x) * 4, r = d[k], gg = d[k + 1], v = Math.max(r, gg) / 255;
+      if (v < .06) continue;
+      const grow = Math.min(1, Math.max(0, p * 2.2 - (x / cols) * .7 - (y / rows) * .5));
+      const rad = Math.pow(v, .7) * maxR * grow * (.9 + .1 * Math.sin(t * 2.4 + x * .55 + y * .35));
+      if (rad < .35) continue;
+      const P = r - gg > 90 ? stamp : paper, cx = x * cell + half, cy = y * cell + half;
+      P.moveTo(cx + rad, cy); P.arc(cx, cy, rad, 0, 6.2832);
+    }
+    ctx.fillStyle = `rgb(${PAPER})`; ctx.fill(paper);
+    ctx.fillStyle = `rgb(${RED})`; ctx.fill(stamp);
+  }
+  return { render, size };
+}
+const G = (v, a = 1) => `rgba(${v * 255 | 0},${v * 255 | 0},${v * 255 | 0},${a})`;
+const R = v => `rgba(${255 * v | 0},0,0,1)`;
+function softDot(o, x, y, r, v) {
+  const gr = o.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, G(v)); gr.addColorStop(1, G(v, 0));
+  o.fillStyle = gr; o.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function bigText(o, txt, cx, cy, maxW, maxH, color, weight = 800) {
+  let fs = maxH;
+  o.font = `${weight} ${fs}px "Helvetica Neue",Arial,sans-serif`;
+  const w = o.measureText(txt).width;
+  if (w > maxW) { fs *= maxW / w; o.font = `${weight} ${fs}px "Helvetica Neue",Arial,sans-serif`; }
+  o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = color; o.fillText(txt, cx, cy);
+}
+
+/* ------------------------------------------------------------------ dot art for the in-between pages (c = columns, r = rows) */
+function masks(f) {
+  return {
+    intro(o, c, r, t) { // drifting halftone clouds over a tiny office
+      o.globalCompositeOperation = "lighter";
+      [[.25, .18, .2, .75], [.75, .3, .16, .6], [.4, .42, .12, .45], [.85, .1, .1, .4]].forEach(([x, y, s, v], i) => {
+        const dx = ((x + t * .02 * (1 + i * .3)) % 1.4) - .2;
+        for (const [ox, oy, rr] of [[0, 0, 1], [.7, -.25, .8], [1.3, .1, .65], [-.6, .2, .6]]) softDot(o, (dx + ox * s * .6) * c, (y + oy * s * .5) * r, rr * s * c, v);
+      });
+      o.globalCompositeOperation = "source-over";
+      const n = Math.min(3, Math.max(1, f.agents.length));
+      for (let k = 0; k < n; k++) {
+        const x = c * (n === 1 ? .5 : n === 2 ? .33 + k * .34 : .2 + k * .3), y = r * .47, b = Math.sin(t * 7 + k) * .25;
+        o.fillStyle = G(.75); o.fillRect(x - c * .12, y, c * .24, Math.max(1, r * .008));
+        o.fillStyle = G(.5); o.fillRect(x - c * .07, y - r * .07, c * .14, r * .055);
+        o.fillStyle = "#000"; o.fillRect(x - c * .06, y - r * .065, c * .12, r * .045);
+        o.fillStyle = G(.95); o.beginPath(); o.arc(x, y + r * .012 + b, c * .03, 0, 7); o.fill();
+        o.fillStyle = G(.45); o.fillRect(x - c * .045, y + r * .03 + b, c * .09, r * .05);
+      }
+    },
+    hours(o, c, r, t, p) { // the number of hours, counting up in dots
+      o.globalCompositeOperation = "lighter"; softDot(o, c * .5, r * .42, c * .6, .14); o.globalCompositeOperation = "source-over";
+      bigText(o, Math.round(f.hours * Math.min(1, p * 1.25)).toLocaleString("en-US"), c * .5, r * .43, c * .92, r * .25, G(1));
+    },
+    drum(o, c, r, t) { // a snare drum, sticks going
+      const x = c * .5, y = r * .34, w = c * .5, hh = r * .1, hit = Math.sin(t * 22);
+      o.globalCompositeOperation = "lighter"; softDot(o, x, y, c * .55, .1 + .06 * Math.max(0, hit)); o.globalCompositeOperation = "source-over";
+      o.fillStyle = G(.42); o.fillRect(x - w / 2, y, w, hh);
+      for (let k = 0; k < 7; k++) { o.fillStyle = G(.75); o.fillRect(x - w / 2 + k * w / 6 - .5, y, 1, hh); }
+      o.fillStyle = G(.9); o.beginPath(); o.ellipse(x, y, w / 2, hh * .32, 0, 0, 7); o.fill();
+      o.fillStyle = R(1); o.fillRect(x - w / 2, y + hh * .82, w, hh * .18);
+      [[-1, hit], [1, -hit]].forEach(([side, h]) => {
+        o.save(); o.translate(x + side * w * .55, y - hh * 1.4); o.rotate(side * (.9 - .35 * h));
+        o.fillStyle = G(.85); o.fillRect(-.6, 0, 1.2, w * .55); o.restore();
+      });
+    },
+    clock(o, c, r, t, p) { // one bar per agent, filling up row by row
+      const list = f.agents.slice(0, 5), mx = num(list[0] && list[0].hours) || 1, top0 = r * .43 + c * .062, rowH = c * .106;
+      list.forEach((a, i) => {
+        const fill = Math.min(1, Math.max(0, p * 2.4 - i * .25));
+        o.fillStyle = i === 0 ? R(1) : G(.85 - i * .12);
+        o.fillRect(c * .07, top0 + i * rowH, (c * .86) * Math.max(.035, num(a.hours) / mx) * fill, c * .035);
+      });
+    },
+    model(o, c, r, t) { // a trophy
+      const x = c * .5, y = r * .33, s = c * .3, bob = Math.sin(t * 1.6) * r * .006;
+      o.globalCompositeOperation = "lighter"; softDot(o, x, y, c * .5, .12); o.globalCompositeOperation = "source-over";
+      o.fillStyle = G(.95);
+      o.beginPath(); o.moveTo(x - s * .55, y - s * .6 + bob); o.lineTo(x + s * .55, y - s * .6 + bob);
+      o.quadraticCurveTo(x + s * .5, y + s * .2 + bob, x, y + s * .3 + bob); o.quadraticCurveTo(x - s * .5, y + s * .2 + bob, x - s * .55, y - s * .6 + bob); o.fill();
+      o.strokeStyle = G(.7); o.lineWidth = s * .07;
+      o.beginPath(); o.arc(x - s * .55, y - s * .3 + bob, s * .2, Math.PI * .5, Math.PI * 1.5); o.stroke();
+      o.beginPath(); o.arc(x + s * .55, y - s * .3 + bob, s * .2, -Math.PI * .5, Math.PI * .5); o.stroke();
+      o.fillStyle = G(.6); o.fillRect(x - s * .07, y + s * .28 + bob, s * .14, s * .3);
+      o.fillStyle = G(.8); o.fillRect(x - s * .35, y + s * .58 + bob, s * .7, s * .14);
+      o.fillStyle = R(1); o.font = `800 ${s * .42}px "Helvetica Neue",Arial,sans-serif`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("1", x, y - s * .2 + bob);
+    },
+    notes(o, c, r, t, p) { // a memo, then the stamp lands on it
+      const x = c * .5, y = r * .19, w = c * .46, h = r * .16;
+      o.save(); o.translate(x, y); o.rotate(-.08 + Math.sin(t * .8) * .01);
+      o.fillStyle = G(.82); o.fillRect(-w / 2, -h / 2, w, h);
+      o.fillStyle = "#000";
+      for (let k = 0; k < 5; k++) o.fillRect(-w * .38, -h * .32 + k * h * .14, w * (k % 3 === 2 ? .5 : .76), Math.max(1, h * .035));
+      if (p > .35) {
+        o.translate(w * .2, h * .3); o.rotate(-.32);
+        o.fillStyle = "#000"; o.fillRect(-w * .27, -h * .16, w * .54, h * .32);
+        o.strokeStyle = R(1); o.lineWidth = Math.max(1.4, w * .05); o.strokeRect(-w * .24, -h * .13, w * .48, h * .26);
+        o.fillStyle = R(1); o.fillRect(-w * .15, -h * .025, w * .3, h * .05);
+      }
+      o.restore();
+    },
+    share(o, c, r, t) { // receipts raining down
+      for (let k = 0; k < 9; k++) {
+        const sp = .05 + (k % 4) * .018, x = c * ((k * .137 + .07) % 1), y = r * (((t * sp + k * .23) % .58) - .14);
+        o.save(); o.translate(x, y); o.rotate(Math.sin(t * .9 + k) * .4);
+        o.fillStyle = G(.55 + (k % 3) * .15); o.fillRect(-c * .045, -c * .07, c * .09, c * .14);
+        if (k % 3 === 0) { o.fillStyle = R(1); o.fillRect(-c * .03, -c * .02, c * .06, c * .03); }
+        o.restore();
+      }
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ the story: every page, in order; pages whose data is missing drop out */
+function buildStory(S, F, opts = {}) {
+  const f = facts(S), C = cards(F);
+  const top = f.agents[0];
+  const hoursNote = f.hours >= 48 ? `That's <b>${Math.floor(f.hours / 24)} full days</b>. Your agents didn't bill you for overtime. Yet.`
+    : f.hours >= 1 ? `That's <b>${commas(f.hours * 60)} minutes</b>. A light year. Suspiciously light.` : `Under an hour. Are you even here?`;
+  const m0 = f.models[0], m1 = f.models[1];
+  const runnerUp = m1 ? ` Runner-up ${esc(prettyModel(m1[0]))} had ${big(m1[1])}.${num(m1[1]) < num(m0[1]) / 3 ? " It was never close." : ""}` : " It had no competition. Literally.";
+  const whoHead = !top ? "Nobody clocked in." : f.agents.length === 1 ? `${esc(top.name)} works alone.` : `${esc(top.name)} basically lives here.`;
+  const finds = f.roasts.slice(0, 3).map(r => `<div><b${String(r[2]).length > 6 ? ' class="long"' : ""}>${esc(r[2])}</b><span>${esc(r[3])}</span></div>`).join("")
+    || `<div><b>0</b><span>findings. Your logs are suspiciously clean.</span></div>`;
+  const notesSub = f.noCount && !f.roasts.length ? `You told them <b>“no” ${commas(f.noCount)} times</b>.${f.rightCount ? ` They said <b>“You're absolutely right”</b> ${commas(f.rightCount)} times.` : ""}` : "";
+  const why = f.arch ? (f.arch.reasons || []).slice(0, 2).map(r => `<li>${esc(r)}</li>`).join("") : "";
+  const card = (name, tag, dur = 6, ok = true) => ({ id: name, dur, card: name, title: C.title(name), tag, skip: !ok || !C.has.has(name) });
+  const pages = [
+    { id: "intro", dur: 4.5, dots: "intro", title: "Intro", html: `<div class="copy" style="bottom:12cqw"><div class="kick">codewrapped · ${esc(f.label)}</div><div class="big">Your ${f.yearWord ? esc(f.yearWord) : "time"} with your coding agents.</div><div class="note">${f.agents.length} agent${f.agents.length === 1 ? "" : "s"}, ${commas(f.sessions)} sessions, one of you. We kept the receipts.</div></div>` },
+    { id: "hours", dur: 5, dots: "hours", title: "Hours", html: `<div class="copy" style="top:19cqw"><div class="kick">You spent</div></div><div class="copy" style="bottom:12cqw"><div class="mid">hours with your agents.</div><div class="note">${hoursNote}</div></div>` },
+    card("receipt", "the receipt", 6.5),
+    { id: "personality", dur: 6.5, dots: "drum", title: "Your personality", skip: !f.arch, html: f.arch ? `<div class="copy drumroll" style="bottom:30cqw"><div class="mid">Your developer personality is…</div></div><div class="copy" style="bottom:10cqw"><div class="kick reveal">Your developer personality is</div><div class="big reveal" style="font-size:11cqw">${esc(f.arch.name)}</div><div class="note reveal">${esc(f.arch.tagline || "")}</div>${why ? `<ul class="why reveal">${why}</ul>` : ""}</div>` : "" },
+    card("badge", "hello, my name is"),
+    { id: "who", dur: 5.5, dots: "clock", title: "Who clocked in", skip: !f.agents.length, html: `<div class="copy" style="top:19cqw"><div class="kick">Who clocked in</div><div class="mid">${whoHead}</div></div><div class="rows">${f.agents.slice(0, 5).map(a => `<div><span>${esc(a.name)}</span><b>${hrs(a.hours)} h</b></div>`).join("")}</div>` },
+    card("timecard", "the time card"),
+    card("schedule", "the shift schedule", 6, Array.isArray((S || {}).week_hours)),
+    { id: "model", dur: 5, dots: "model", title: "Model of the year", skip: !m0, html: m0 ? `<div class="copy" style="bottom:12cqw"><div class="kick">Model of the year</div><div class="big">${esc(prettyModel(m0[0]))}</div><div class="note"><b>${big(m0[1])} responses.</b>${runnerUp}</div></div>` : "" },
+    card("certificate", "employee of the year"),
+    card("models", "models, on the clock", 6, !!m0),
+    { id: "notes", dur: 7, dots: "notes", title: "They have notes", html: `<div class="copy" style="top:35%"><div class="kick">One more thing</div><div class="mid">Your agents have notes.</div></div><div class="finds">${finds}</div>${notesSub ? `<div class="copy" style="bottom:6cqw"><div class="note">${notesSub}</div></div>` : ""}` },
+    card("bingo", "buzzword bingo"),
+    card("citation", "you've been cited"),
+    card("invoice", "the bill"),
+    card("incident", "the incident report"),
+    card("casefiles", "the case files"),
+    card("review", "the performance review", 7),
+  ];
+  if (opts.share) pages.push({ id: "share", dur: 0, dots: "share", title: "Share", html: opts.share });
+  return pages.filter(p => !p.skip);
+}
+
+/* ------------------------------------------------------------------ the player
+   screen: a .screen holding .bars; pages from buildStory(). o.playable plays only the first N pages,
+   then o.teaser (a ready-made .slide element) closes the story and the rest show as locked bars. */
+function mountPlayer(screen, pages, o = {}) {
+  const f = o.facts || facts(o.stats), M = masks(f);
+  const bars = screen.querySelector(".bars");
+  const play = pages.slice(0, o.playable || pages.length);
+  const slides = play.map((d, i) => {
+    const s = document.createElement("div");
+    s.className = "slide"; s.dataset.dur = d.dur; s.dataset.id = d.id;
+    s.setAttribute("role", "group"); s.setAttribute("aria-label", `Page ${i + 1} of ${pages.length}: ${d.title}`);
+    if (d.dots) s.appendChild(document.createElement("canvas"));
+    if (d.card) {
+      const box = s.appendChild(document.createElement("div")); box.className = "card";
+      mountFrame(box, `cards/${d.card}-story.html`, `${d.title}, story size`, 1080, 1920);
+      s.insertAdjacentHTML("beforeend", `<div class="tag">${String(i + 1).padStart(2, "0")} · ${esc(d.tag)}</div>`);
+    }
+    if (d.html) s.insertAdjacentHTML("beforeend", d.html);
+    if (d.dots) s._dots = halftone(s.querySelector("canvas"), M[d.dots]);
+    screen.appendChild(s);
+    bars.appendChild(document.createElement("span")).appendChild(document.createElement("i"));
+    return s;
+  });
+  if (o.teaser) {
+    screen.appendChild(o.teaser); slides.push(o.teaser);
+    o.teaser.querySelectorAll(".card[data-src]").forEach(b => mountFrame(b, b.dataset.src, b.dataset.title, 1080, 1920));
+    for (let k = play.length; k < pages.length; k++) bars.appendChild(document.createElement("span")).className = "locked";
+  }
+  const fills = [...bars.querySelectorAll("i")], last = slides.length - 1, REVEAL_AT = 1800;
+  const want = params.get("slide"), frozen = params.has("slide"), speed = Math.max(.1, +params.get("speed") || 1);
+  let cur = 0, elapsed = 0, held = false, hovered = false, inView = false, paused = false, lastTs = 0, downAt = 0, holdTimer = 0;
+
+  const dur = i => (+slides[i].dataset.dur || 0) * 1000;
+  function go(i, t0 = 0) {
+    cur = Math.max(0, Math.min(last, i)); elapsed = t0; // no wrap-around: the last page stays put
+    slides.forEach((s, k) => { s.classList.toggle("on", k === cur); s.setAttribute("aria-hidden", k === cur ? "false" : "true"); s.classList.remove("revealed"); });
+    fills.forEach((x, k) => x.style.width = k < cur ? "100%" : "0%");
+    const s = slides[cur];
+    if (reduce || t0 > REVEAL_AT) s.classList.add("revealed");
+    screen.classList.toggle("at-teaser", s === o.teaser);
+    if (s._dots) { s._dots.size(); s._dots.render(t0 / 1000, (reduce || frozen) ? 1 : 0); }
+    if (o.onChange) o.onChange(cur, s);
+  }
+  function setPaused() {
+    paused = held || hovered || frozen || !inView;
+    screen.classList.toggle("is-paused", (held || hovered) && !frozen);
+    screen.dataset.state = paused ? (inView ? "paused" : "offscreen") : "playing"; // test hook
+  }
+  function step(ts) {
+    const dt = lastTs ? Math.min(100, ts - lastTs) : 16; lastTs = ts;
+    const s = slides[cur], D = dur(cur);
+    if (inView) {
+      if (!paused && !reduce) elapsed += dt * speed;
+      if (fills[cur]) fills[cur].style.width = (D ? Math.min(1, elapsed / D) * 100 : 100) + "%";
+      if (elapsed > REVEAL_AT) s.classList.add("revealed");
+      if (s._dots && !reduce) s._dots.render(ts / 1000, frozen ? 1 : Math.min(1, elapsed / 900));
+      if (D && elapsed >= D && !reduce) go(cur + 1);
+    }
+  }
+  const tick = ts => { step(ts); requestAnimationFrame(tick); };
+  // under ?speed= also step on a timer: headless browsers hardly paint frames
+  if (params.has("speed")) setInterval(() => step(performance.now()), 40);
+  screen.addEventListener("click", ev => {
+    if (ev.target.closest("button,a,code")) return;
+    if (held && performance.now() - downAt > 250) return; // that was a hold, not a tap
+    const r = screen.getBoundingClientRect();
+    (ev.clientX - r.left) < r.width * .33 ? go(cur - 1) : go(cur + 1);
+  });
+  screen.addEventListener("pointerdown", ev => {
+    if (ev.target.closest("button,a,code")) return;
+    downAt = performance.now(); holdTimer = setTimeout(() => { held = true; setPaused(); }, 220);
+  });
+  const release = () => { clearTimeout(holdTimer); setTimeout(() => { held = false; setPaused(); }, 0); };
+  ["pointerup", "pointercancel", "pointerleave"].forEach(e => screen.addEventListener(e, release));
+  if (matchMedia("(hover: hover)").matches) {
+    screen.addEventListener("mouseenter", () => { hovered = true; setPaused(); });
+    screen.addEventListener("mouseleave", () => { hovered = false; setPaused(); });
+  }
+  addEventListener("keydown", ev => {
+    if (!inView || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === "ArrowRight") { go(cur + 1); ev.preventDefault(); }
+    else if (ev.key === "ArrowLeft") { go(cur - 1); ev.preventDefault(); }
+    else if (ev.key === " " && document.activeElement === screen) { held = !held; setPaused(); ev.preventDefault(); }
+  });
+  screen.querySelectorAll("[data-replay]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); go(0); }));
+  if ("IntersectionObserver" in window) new IntersectionObserver(e => { inView = e[0].isIntersecting; setPaused(); }, { threshold: .35 }).observe(screen);
+  else inView = true;
+  addEventListener("resize", () => { const s = slides[cur]; if (s._dots) { s._dots.size(); s._dots.render(performance.now() / 1000, 1); } });
+  const start = want === "last" || want === "teaser" ? last : Math.min(last, Math.max(0, (+want || 1) - 1));
+  go(start, frozen ? 2600 : 0); setPaused();
+  requestAnimationFrame(tick);
+  return { go, slides, get current() { return cur; } };
+}
+
+/* ------------------------------------------------------------------ the desk scene: built around the phone, which stands on a
+   halftone desk edge under a lamp glow, with a mug on the left and a receipt printer on the right.
+   o.avoid: selector for text blocks on the right that the printer's paper must stay under. */
+function desk(C, phoneEl, o = {}) {
+  const host = C.parentElement, ctx = C.getContext("2d");
+  const off = document.createElement("canvas"), x2 = off.getContext("2d", { willReadFrequently: true });
+  let W = 0, H = 0, dpr = 1, cell = 8, cols = 0, rows = 0, P = null, visible = true;
+  function resize() {
+    const r = C.getBoundingClientRect();
+    W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    C.width = Math.round(W * dpr); C.height = Math.round(H * dpr);
+    cell = W < 700 ? 7 : 8;
+    cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
+    off.width = cols; off.height = rows;
+    const p = phoneEl.getBoundingClientRect();
+    P = { x: (p.left - r.left) / cell, y: (p.top - r.top) / cell, w: p.width / cell, h: p.height / cell };
+    P.cx = P.x + P.w / 2; P.bottom = P.y + P.h;
+    P.ceilR = 0; // the lowest text block above the right-hand desk
+    if (o.avoid) document.querySelectorAll(o.avoid).forEach(el => {
+      const b = el.getBoundingClientRect();
+      if (getComputedStyle(el).position === "absolute" && b.height && b.left - r.left > p.right - r.left) P.ceilR = Math.max(P.ceilR, (b.bottom - r.top) / cell);
+    });
+  }
+  const g = (v, a = 1) => `rgba(${v * 255 | 0},${v * 255 | 0},${v * 255 | 0},${a})`;
+  const red = (v = 1) => `rgba(${255 * v | 0},0,0,1)`;
+  const rect = (x, y, w, h, c) => { x2.fillStyle = c; x2.fillRect(x, y, w, h); };
+  const circ = (x, y, r, c) => { x2.fillStyle = c; x2.beginPath(); x2.arc(x, y, r, 0, 7); x2.fill(); };
+  const rrect = (x, y, w, h, r, c) => { x2.fillStyle = c; x2.beginPath(); x2.roundRect ? x2.roundRect(x, y, w, h, r) : x2.rect(x, y, w, h); x2.fill(); };
+  const vgrad = (x, y, w, h, a, b) => { const gr = x2.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, g(a)); gr.addColorStop(1, g(b)); x2.fillStyle = gr; x2.fillRect(x, y, w, h); };
+  const oval = (cx, cy, rx, ry, stops) => { // elliptical radial gradient
+    x2.save(); x2.translate(cx, cy); x2.scale(rx, ry);
+    const gr = x2.createRadialGradient(0, 0, 0, 0, 0, 1);
+    stops.forEach(([k, c]) => gr.addColorStop(k, c));
+    x2.fillStyle = gr; x2.fillRect(-1, -1, 2, 2); x2.restore();
+  };
+  const shadow = [[0, "rgba(0,0,0,1)"], [1, "rgba(0,0,0,0)"]];
+
+  function scene(t) {
+    x2.setTransform(1, 0, 0, 1, 0, 0); x2.globalCompositeOperation = "source-over";
+    x2.fillStyle = "#000"; x2.fillRect(0, 0, cols, rows);
+    if (!P) return;
+    const dy = P.bottom + 3.2, depth = Math.max(5, P.h * .075);
+    const flick = .97 + .03 * Math.sin(t * 1.3) - (Math.sin(t * 5.3) > .993 ? .1 : 0);
+    // lamp glow behind the phone, the desk top, its bright front edge and the face falling away
+    x2.globalCompositeOperation = "lighter";
+    oval(P.cx, P.y + P.h * .5, P.w * .98, P.h * .62, [[0, g(.2 * flick)], [.6, g(.07 * flick)], [1, g(0)]]);
+    x2.globalCompositeOperation = "source-over";
+    vgrad(0, dy - depth, cols, depth, .03, .2);
+    x2.globalCompositeOperation = "lighter";
+    oval(P.cx, dy - depth * .4, P.w * 1.7, depth * 1.6, [[0, g(.32 * flick)], [1, g(0)]]);
+    x2.globalCompositeOperation = "source-over";
+    rect(0, dy, cols, .9, g(.78));
+    vgrad(0, dy + .9, cols, 7, .16, 0);
+    // contact shadow, then the stand
+    oval(P.cx, dy - .6, P.w * .62, depth * .42, [[0, "rgba(0,0,0,1)"], [.7, "rgba(0,0,0,.85)"], [1, "rgba(0,0,0,0)"]]);
+    rect(P.cx - P.w * .2, P.bottom - .5, P.w * .4, dy - P.bottom - .4, g(.3));
+    rrect(P.cx - P.w * .34, dy - 1.5, P.w * .68, 1.5, .6, g(.62));
+    rect(P.cx - P.w * .3, P.bottom - .2, P.w * .6, .8, g(.8));
+
+    if (W >= 700 && P.x > P.w * .9) { // mug, left
+      const w = P.w * .24, h = w * 1.02, mx = P.x - Math.max(7, P.w * .26) - w / 2;
+      oval(mx, dy - .4, w * .9, 1.3, shadow);
+      rrect(mx - w / 2, dy - h, w, h, 1.4, g(.5));
+      rect(mx - w / 2, dy - h, w, .9, g(.95));
+      rect(mx - w / 2 + 1.2, dy - h * .58, w - 2.4, .9, red());
+      x2.strokeStyle = g(.62); x2.lineWidth = 1.7; x2.beginPath(); x2.arc(mx + w / 2, dy - h * .52, w * .24, -1.35, 1.35); x2.stroke();
+      for (let k = 0; k < 3; k++) for (let s = 0; s < 6; s++) { // three wisps of steam
+        const ph = (t * .28 + k / 3 + s * .03) % 1;
+        const x = mx + (k - 1) * w * .24 + Math.sin(t * 1.5 + k * 2.1 + ph * 6) * w * .2;
+        circ(x, dy - h - 1.2 - ph * h * 2.2, .5 + ph * 1.1, g(.55 * (1 - ph) * (ph < .1 ? ph / .1 : 1)));
+      }
+    }
+    if (W >= 700 && cols - (P.x + P.w) > P.w * .9) { // receipt printer, right
+      const bw = P.w * .52, bh = bw * .34, px = P.x + P.w + Math.max(8, P.w * .26) + bw / 2, top = dy - bh;
+      oval(px, dy - .4, bw * .62, 1.4, shadow);
+      rrect(px - bw / 2, top, bw, bh, 1.6, g(.34));
+      rect(px - bw / 2, top, bw, 1, g(.8));
+      rect(px - bw * .42, top + bh * .62, bw * .22, .7, g(.6));
+      circ(px + bw * .34, top + bh * .62, .7, red());
+      // paper: feeds out slowly, curls back at the top, gets torn off
+      const cyc = (t / 12) % 1, feed = Math.min(1, cyc / .88);
+      const room = P.ceilR ? Math.max(0, top - P.ceilR - 4) : 1e9;
+      const sw = bw * .42, x0 = px - sw / 2, len = Math.min(room, 1.5 + feed * bh * 2.2), y1 = top - len;
+      rect(x0, y1, sw, len + .3, g(.88));
+      const cr = Math.min(3.2, .6 + len * .35);
+      x2.fillStyle = g(.95); x2.beginPath(); x2.ellipse(px, y1, sw / 2, cr, 0, Math.PI, 0); x2.fill();
+      x2.fillStyle = g(.55); x2.beginPath(); x2.ellipse(px, y1, sw / 2, Math.max(.3, cr * .45), 0, 0, Math.PI); x2.fill();
+      for (let k = 0; k < 7; k++) { // printed lines scrolling up with the feed
+        const ly = Math.round(top - 2 - k * 2 - (feed * bh * 2.2) % 2);
+        if (ly > y1 + 2) rect(Math.round(x0 + 1), ly, Math.round((sw - 2) * (k % 3 === 1 ? .55 : .85)), 1, "#000");
+      }
+      if (len > 7) { x2.strokeStyle = red(); x2.lineWidth = .8; x2.strokeRect(x0 + sw * .46, y1 + 2.4, sw * .4, 2); }
+    }
+    // vignette: everything fades to near-black away from the phone
+    x2.globalCompositeOperation = "multiply";
+    oval(P.cx, dy - P.h * .35, Math.max(P.w * 2.9, cols * .42), P.h * 1.05, [[0, "#fff"], [.55, "#fff"], [1, "#000"]]);
+    x2.globalCompositeOperation = "source-over";
+  }
+  function frame(t) {
+    scene(t);
+    const px = x2.getImageData(0, 0, cols, rows).data;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const paper = new Path2D(), stamp = new Path2D(), half = cell / 2, maxR = cell * .43;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const k = (y * cols + x) * 4, r = px[k], gg = px[k + 1], v = Math.max(r, gg) / 255;
+      if (v < .05) continue;
+      const rad = Math.pow(v, .72) * maxR, cx = x * cell + half, cy = y * cell + half;
+      const Pth = r - gg > 60 ? stamp : paper;
+      Pth.moveTo(cx + rad, cy); Pth.arc(cx, cy, rad, 0, 6.2832);
+    }
+    ctx.fillStyle = `rgb(${PAPER})`; ctx.fill(paper);
+    ctx.fillStyle = `rgb(${RED})`; ctx.fill(stamp);
+  }
+  let last = 0; const t0 = performance.now();
+  const now = () => (performance.now() - t0) / 1000 + 4;
+  resize();
+  "ResizeObserver" in window ? new ResizeObserver(() => { resize(); frame(now()); }).observe(host) : addEventListener("resize", resize);
+  if ("IntersectionObserver" in window) new IntersectionObserver(e => visible = e[0].isIntersecting).observe(C);
+  if (reduce) frame(6);
+  else requestAnimationFrame(function loop(ts) { if (visible && ts - last > 33) { last = ts; frame(now()); } requestAnimationFrame(loop); });
+}
+
+window.CW = { facts, cards, buildStory, mountPlayer, desk, mountFrame, halftone, prettyModel, fmt: { num, big, commas, hrs, esc, word }, reduce, params };
+})();
+/*__END_STORY_JS__*/</script>
+<script>
+(() => {
+"use strict";
+const SITE = "codewrapped.ai";
+document.querySelectorAll(".site-domain").forEach(el => el.textContent = SITE);
+/*__SITE_STATS__*/const STATS = {"range":{"since":null,"first_event":"2026-03-02T09:12:00-05:00","last_event":"2026-11-27T23:48:00-05:00","tz":"EST"},"sessions":1187,"active_hours":950.9,"tokens":{"input":512000000,"output":288000000,"cache_write":2900000000,"cache_read":61300000000,"total":65000000000},"assistant_messages":402113,"tool_calls":311402,"top_tools":[["Bash",201440],["Read",40211],["Edit",28123],["Grep",19002],["Write",9120],["WebSearch",3100],["Glob",2900],["Todo",2006]],"top_projects":[["side-project-final-v3",301.2],["todo-app",188.4],["dotfiles",61.0],["landing",40.2],["~ (home)",12.3]],"longest_session":{"hours":11.8,"project":"side-project-final-v3","date":"2026-09-19","agent":"Claude Code"},"busiest_weekday":"Tuesday","busiest_hour":11,"hour_histogram":[74.14,54.22,73.71,0.0,0.0,0.0,0.0,3.08,2.01,1.81,50.76,78.52,53.66,62.46,62.97,61.06,66.92,75.35,52.95,11.91,15.31,3.95,74.31,71.83],"busiest_day":{"date":"2026-09-19","hours":13.1},"active_days":179,"longest_streak_days":44,"longest_streak_end":"2026-10-30","human_prompts":8412,"polite":0,"caps_prompts":37,"prompt_chars_avg":212,"agent_tics":{"absolutely_right":219,"apologies":96,"perfect":412,"lets":3301},"buzz":{"you":[["agentic",63],["10x",21],["seamless",9]],"agent":[["end-to-end",488],["seamless",201],["harness",77]]},"meme":{"words":["no","nope","stop","wtf","wrong","ugh","bruh"],"max_prompt_chars":280,"total":642,"by_word":[["no",511],["stop",71],["wtf",38],["wrong",22]]},"models":[["claude-opus-5-5",288000],["gpt-6.1-sol",83000],["grok-4.7-build",26000]],"agents":[{"id":"claude","name":"Claude Code","hours":562.8,"sessions":732,"tokens":33800000000,"tool_calls":161929,"prompts":4374},{"id":"codex","name":"Codex","hours":96.6,"sessions":126,"tokens":13000000000,"tool_calls":62280,"prompts":1682},{"id":"cursor","name":"Cursor","hours":27.0,"sessions":36,"tokens":7800000000,"tool_calls":37368,"prompts":1009},{"id":"grok","name":"Grok","hours":8.6,"sessions":12,"tokens":4550000000,"tool_calls":21798,"prompts":588},{"id":"opencode","name":"OpenCode","hours":4.2,"sessions":6,"tokens":3250000000,"tool_calls":15570,"prompts":420},{"id":"gemini","name":"Gemini CLI","hours":2.7,"sessions":4,"tokens":2600000000,"tool_calls":12456,"prompts":336}],"label":"2026","week_hours":[[8.18,6.6,11.17,0.0,0.0,0.0,0.0,0.06,0.46,0.32,6.4,10.95,6.18,10.21,6.51,6.71,10.11,14.2,7.06,0.19,0.55,0.83,10.5,8.85],[17.68,7.06,16.33,0.0,0.0,0.0,0.0,0.25,0.13,0.1,8.93,14.08,7.64,11.7,12.28,9.59,11.35,6.44,6.41,0.17,0.59,0.38,10.11,13.21],[9.37,7.96,12.47,0.0,0.0,0.0,0.0,0.61,0.22,0.49,11.14,14.69,13.21,8.73,15.75,7.0,10.05,13.49,7.34,0.42,0.03,0.58,12.21,10.46],[16.52,10.11,14.47,0.0,0.0,0.0,0.0,0.52,0.51,0.39,14.33,15.39,10.62,12.54,6.41,12.92,12.37,15.88,14.14,0.25,0.33,0.58,6.79,11.8],[6.76,6.29,5.76,0.0,0.0,0.0,0.0,0.67,0.12,0.22,9.77,14.65,6.61,10.35,11.38,14.76,14.11,14.57,8.63,0.36,0.32,0.77,13.96,6.6],[6.83,7.34,7.35,0.0,0.0,0.0,0.0,0.42,0.51,0.23,0.0,5.03,4.77,5.77,7.74,6.41,5.51,6.03,6.34,3.18,7.47,0.68,13.21,12.51],[8.8,8.86,6.16,0.0,0.0,0.0,0.0,0.55,0.06,0.06,0.19,3.73,4.63,3.16,2.9,3.67,3.42,4.74,3.03,7.34,6.02,0.13,7.53,8.4]],"year":2026,"roasts":[[95,"agent","642","times you told it “no”. It said “You're absolutely right” 219 times. Nobody learned anything."],[88,"you","“agentic”","You typed it 63 times. To a computer. Who are you trying to impress?"],[85,"you","65%","of all tool calls were Bash. You hired a senior engineer and made it run ls."],[78,"you","0","times you said please or thanks. The machines are taking notes."],[75,"you","11.8h","in one sitting on side-project-final-v3. Blink twice if you need help."],[72,"agent","488","times your agent said “end-to-end”. It's been reading LinkedIn."],[70,"agent","83.3K×","War and Peace, in tokens. 94% of it was re-reading the same context."],[68,"you","6","different coding agents. Commitment issues."],[65,"you","37","prompts in ALL CAPS. It heard you the first time."],[60,"you","44 days","in a row. Your agent doesn't get weekends either, but it never had a choice."],[55,"agent","96","apologies from your agent. Groveling, at scale."],[45,"agent","3,301","times it said “let me”. It never once waited for permission."],[40,"you","11am","is your peak hour. Prompting on company time. Bold."]],"archetype":{"name":"The Micromanager","tagline":"Reads every diff. Rejects most of them. Out loud.","reasons":["told it \"no\" 642 times","37% of your hours were after 10pm","93 buzzwords typed, to a computer","one sitting lasted 11.8 hours","6 different agents on staff"]}}, FILES = {"cards":["receipt","badge","timecard","schedule","certificate","models","bingo","citation","invoice","casefiles","incident","review"],"meta":{"receipt":["The receipt","hours, tokens, the damage"],"badge":["Hello, my name is","your developer personality, on a sticker"],"timecard":["The time card","which agent worked when"],"schedule":["The shift schedule","when you actually work, hour by hour"],"certificate":["Employee of the year","your favorite agent, framed"],"models":["The models card","who answered, by the week"],"bingo":["Buzzword bingo","every buzzword you typed, daubed"],"citation":["The parking ticket","cited for crimes against your agents"],"invoice":["The invoice","Agents & Associates LLP would like a word"],"casefiles":["The case files","your projects, in manila folders"],"incident":["The incident report","your longest session, documented"],"review":["The performance review","findings: you. findings: them."]}};/*__END_SITE_STATS__*/
+const { commas, word } = CW.fmt, $ = s => document.querySelector(s);
+const f = CW.facts(STATS), C = CW.cards(FILES);
+
+/* ------------------------------------------------------------------ the sample wrap: 3 pages, then the rest is locked */
+const PLAYABLE = 3;
+const pages = CW.buildStory(STATS, FILES, { share: "share" }); // same story the CLI's wrap plays
+{ // fill every [data-s] from the sample stats, so no number on this page is hand-typed
+  const val = {
+    label: f.label, days: commas(Math.floor(f.hours / 24)), no: commas(f.noCount),
+    pages: pages.length, locked: pages.length - PLAYABLE, ncards: C.list.length, ncardsWord: word(C.list.length),
+    termline: `${commas(f.hours)}h · ${commas(f.sessions)} sessions · ${commas(f.tokens)} tokens · ${f.agents.map(a => a.name).join(", ")}`,
+  };
+  document.querySelectorAll("[data-s]").forEach(el => { if (val[el.dataset.s] != null) el.textContent = val[el.dataset.s]; });
+}
+CW.mountPlayer($("#player"), pages, { facts: f, playable: PLAYABLE, teaser: $("#player .teaser") });
+CW.desk($("#scene"), $(".hero-phone"), { avoid: ".pitch" });
+
+/* ------------------------------------------------------------------ copy */
+document.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", async ev => {
+  ev.stopPropagation();
+  const el = document.querySelector(btn.dataset.copy), text = el.textContent.replace(/^\$\s*/, "");
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  btn.textContent = "COPIED"; setTimeout(() => btn.textContent = "COPY", 1600);
+}));
+
+/* ------------------------------------------------------------------ reveal on scroll */
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { rootMargin: "0px 0px -8% 0px" }) : null;
+document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+
+/* ------------------------------------------------------------------ the card wall, by size */
+const SIZES = {
+  portrait: { w: 1080, h: 1350, where: "1080 × 1350 · feed posts on X, LinkedIn, Instagram, Bluesky" },
+  square: { w: 1080, h: 1080, where: "1080 × 1080 · Slack, Discord, the Instagram grid, your group chat" },
+  story: { w: 1080, h: 1920, where: "1080 × 1920 · Instagram and TikTok stories, Reels, your lock screen" },
+};
+const tabs = [...document.querySelectorAll(".tab")], deck = $("#deck");
+deck.innerHTML = C.list.map(n => `<figure class="tile reveal in" data-card="${n}"><div class="fit"></div><figcaption><b>${C.title(n)}</b><span>${C.caption(n)}</span></figcaption></figure>`).join("");
+deck.style.setProperty("--n", C.list.length);
+function showSize(size) {
+  const z = SIZES[size];
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.size === size ? "true" : "false"));
+  $("#where").textContent = z.where;
+  deck.querySelectorAll(".tile").forEach(tile => {
+    const box = tile.querySelector(".fit");
+    box.style.aspectRatio = `${z.w} / ${z.h}`;
+    CW.mountFrame(box, `cards/${tile.dataset.card}-${size}.html`, `${C.title(tile.dataset.card)}, ${size} size`, z.w, z.h);
+  });
+}
+tabs.forEach(t => t.addEventListener("click", () => showSize(t.dataset.size)));
+$(".tabs").addEventListener("keydown", ev => {
+  const i = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
+  if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+    const n = tabs[(i + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+    showSize(n.dataset.size); n.focus(); ev.preventDefault();
+  }
+});
+showSize(SIZES[CW.params.get("size")] ? CW.params.get("size") : "portrait");
+
+/* ------------------------------------------------------------------ footer carpet: halftone waves */
+const F = $("#carpet"), fx = F.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+let fw = 0, fh = 0, fvis = false, fl = 0;
+function fresize() { const r = F.getBoundingClientRect(); fw = r.width; fh = r.height; F.width = fw * dpr; F.height = fh * dpr; }
+function carpet(t) {
+  fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, fw, fh);
+  const c = fw < 700 ? 9 : 12, p = new Path2D();
+  for (let y = c / 2; y < fh; y += c) for (let x = c / 2; x < fw; x += c) {
+    const depth = y / fh;
+    const v = (Math.sin(x * .012 + t * .6) + Math.sin(y * .02 - t * .4) + Math.sin((x + y) * .007 + t * .3)) / 6 + .5;
+    const r = v * depth * depth * c * .5;
+    if (r > .5) { p.moveTo(x + r, y); p.arc(x, y, r, 0, 6.2832); }
+  }
+  fx.fillStyle = "rgba(244,240,230,.11)"; fx.fill(p);
+}
+fresize(); addEventListener("resize", () => { fresize(); carpet(3); });
+if ("IntersectionObserver" in window) new IntersectionObserver(e => fvis = e[0].isIntersecting).observe(F);
+(function floop(now) { if (fvis && !CW.reduce && now - fl > 50) { fl = now; carpet(now / 1000); } requestAnimationFrame(floop); })(0);
+carpet(3);
+})();
+</script>
+</body>
+</html>

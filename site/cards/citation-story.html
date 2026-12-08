@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.tk{background:#f6dcd6;font-size:29px;line-height:1.3;padding:0 0 35px}
+.tk:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(150,40,30,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+.hd{background:#d9362b;color:#fbe9e4;padding:32px 41px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.city{font-size:16px;letter-spacing:2px;opacity:.85}
+.nv{font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;font-size:58px;letter-spacing:-.5px;line-height:1;margin-top:12px}
+.no{text-align:right;font-size:17px;letter-spacing:2px}.no b{display:block;font-size:29px;letter-spacing:1px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #1d1c1a;margin:0 41px}
+.grid div{padding:13px 0;border-bottom:1px solid rgba(29,28,26,.25);display:flex;flex-direction:column;min-width:0}
+.grid div:nth-child(odd){padding-right:17px}.grid .wide{grid-column:1/3;border-bottom:0}
+.grid span{font-size:16px;letter-spacing:2px;color:#8a5048}.grid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate{display:inline-block;align-self:flex-start;border:2px solid #1d1c1a;border-radius:6px;padding:2px 12px;font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:2px;margin-top:4px}
+.vh{display:grid;grid-template-columns:104px 1fr 203px;margin:23px 41px 0;font-size:16px;letter-spacing:2px;color:#8a5048}
+.vh span:last-child,.fine{text-align:right}
+.vio{display:grid;grid-template-columns:104px 1fr 203px;gap:0;align-items:baseline;margin:0 41px;padding:14px 0;border-bottom:1px dashed rgba(29,28,26,.35)}
+.code{font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;color:#d9362b;font-size:30px}
+.what b{display:block;font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:800;font-size:28px;text-transform:uppercase;letter-spacing:.3px}
+.what span{font-size:23px;color:#4a3c38}
+.fine{font-size:21px;font-weight:700;color:#d9362b}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:41px;margin:32px 41px 0}
+.scr{font-family:"Snell Roundhand","Brush Script MT","Segoe Script","URW Chancery L",cursive;font-size:46px;line-height:1;color:#23305e}
+.ln{border-top:1.5px solid #1d1c1a;font-size:14px;letter-spacing:2px;color:#8a5048;padding-top:4px}
+.perf{position:relative;height:46px;margin-top:23px;border-bottom:2px dashed rgba(29,28,26,.45)}
+.perf i{position:absolute;bottom:-7px;width:12px;height:12px;border-radius:50%;background:#161514}
+.stub{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:23px 41px 0;font-size:20px;line-height:1.45}
+.bars{display:flex;gap:2px;height:58px;flex:none}.bars i{background:#1d1c1a;display:block}
+</style></head><body>
+<div class="sheet" style="left:90px;top:50%;width:900px;transform:translateY(-50%) rotate(1.4deg)">
+<div class="paper tk">
+ <div class="hd"><div><div class="city">CITY OF CODEWRAPPED · DEPT. OF PROMPT ENFORCEMENT</div>
+  <div class="nv">NOTICE OF VIOLATION</div></div><div class="no">No.<b>CW-0001187</b></div></div>
+ <div class="grid">
+  <div><span>DATE</span><b>MAR 2 – NOV 27 2026</b></div><div><span>TIME</span><b>11AM</b></div>
+  <div><span>LOCATION</span><b>side-project-final-v3</b></div><div><span>VEHICLE</span><b>Claude Code</b></div>
+  <div class="wide"><span>PLATE</span><b class="plate">OPUS 5.5</b></div>
+ </div>
+ <div class="vh"><span>CODE</span><span>VIOLATION</span><span>FINE</span></div>
+ <div class="vio"><div class="code">§418</div><div class="what"><b>Excessive negation</b><span>Told it “no” 642 times: &quot;no&quot; ×511, &quot;stop&quot; ×71, &quot;wtf&quot; ×38.</span></div><div class="fine">1 lecture / no</div></div><div class="vio"><div class="code">§202</div><div class="what"><b>Shouting in a quiet zone</b><span>37 prompts in ALL CAPS.</span></div><div class="fine">volume warning</div></div><div class="vio"><div class="code">§911</div><div class="what"><b>Operating after hours</b><span>37% of your hours after 10pm.</span></div><div class="fine">8 hrs sleep</div></div><div class="vio"><div class="code">§10X</div><div class="what"><b>Buzzword loitering</b><span>Typed &quot;agentic&quot; 63 times.</span></div><div class="fine">1 LinkedIn post</div></div><div class="vio"><div class="code">§500</div><div class="what"><b>Overnight parking</b><span>11.8 h in one sitting.</span></div><div class="fine">touch grass ×1</div></div><div class="vio"><div class="code">§101</div><div class="what"><b>Failure to say please</b><span>0 pleases in 8,412 prompts.</span></div><div class="fine">noted by AI</div></div>
+ <div class="sig"><div><span class="scr">your agent</span><div class="ln">ISSUING OFFICER</div></div>
+  <div style="position:relative"><span class="scr" style="opacity:.0">x</span><div class="ln">VIOLATOR (YOU)</div>
+   <div class="stamp" style="left:72px;top:-46px;transform:rotate(-9deg);font-size:41px">pay up</div></div></div>
+ <div class="perf"><i style="left:4%"></i><i style="left:12%"></i><i style="left:20%"></i><i style="left:28%"></i><i style="left:36%"></i><i style="left:44%"></i><i style="left:52%"></i><i style="left:60%"></i><i style="left:68%"></i><i style="left:76%"></i><i style="left:84%"></i><i style="left:92%"></i></div>
+ <div class="stub"><div><b>PAY ONLINE</b> at codewrapped.ai<br>or appear in court: next standup, 9:00 AM</div>
+  <div class="bars"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i></div></div>
+</div></div></body></html>

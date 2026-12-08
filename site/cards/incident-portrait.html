@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.top{display:flex;justify-content:space-between;font:600 14px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#6f6a60}
+.tt{font:900 76px/.95 "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-2px;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:23px;border-top:2px solid #1d1c1a;margin-top:23px}
+.fld{display:flex;flex-direction:column;padding:10px 0;border-bottom:1.5px solid #cfc7b4;min-width:0}
+.fld span{font:600 13px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#6f6a60}
+.fld b{font:600 23px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdx{background:#1d1c1a;color:#1d1c1a !important}
+.sec{font:700 13px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:3px;color:#d9362b;margin-top:18px}
+.boxes{display:flex;flex-wrap:wrap;gap:9px 25px;margin-top:7px;font:500 21px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace}
+.cb{display:flex;align-items:center;gap:8px}
+.cb i{width:23px;height:23px;border:2px solid #1d1c1a;display:inline-flex;align-items:center;justify-content:center;
+ font-style:normal;color:#d9362b;font-weight:900;font-size:20px}
+.story{font:500 20px/1.55 "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;margin-top:7px;padding:12px 16px;
+ background:repeating-linear-gradient(180deg,transparent 0 29.1px,#cfc7b4 29.1px 30.6px);border-left:3px solid #d9362b}
+.ws{font:italic 500 21px/1.5 "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;margin-top:7px;color:#1d1c1a}
+.row2{display:grid;grid-template-columns:1.4fr 1fr;column-gap:23px;margin-top:12px}
+.rc{display:flex;align-items:baseline;gap:18px;margin-top:auto;padding-top:14px}
+.rc span{font:600 14px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#6f6a60}
+.rc b{font:900 51px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-1px;color:#d9362b;border-bottom:4px solid #d9362b;line-height:1}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:21px}
+.sig div{display:flex;flex-direction:column}
+.scr{height:39px;border-bottom:1.5px solid #1d1c1a;font:700 30px "Marker Felt","Chalkboard SE","Comic Sans MS","Bradley Hand",cursive;color:#1f2a44}
+.sig span{font:600 13px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#6f6a60;margin-top:6px}
+.ft{display:flex;justify-content:space-between;margin-top:18px;padding-top:9px;border-top:1.5px solid #1d1c1a;
+ font:600 14px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#6f6a60}
+.ft span:first-child{color:#1d1c1a;letter-spacing:0;font-size:17px}
+</style></head><body>
+<div class="sheet" style="left:60px;top:60px;width:960px;height:1230px;transform:rotate(0.6deg)"><div class="paper" style="background:#f4f0e6;border-radius:4px;padding:51px 51px 32px;display:flex;flex-direction:column;font-size:23px">
+ <div class="top"><span>FORM IR-5379</span><span>WORKPLACE SAFETY · CODING AGENTS DIV.</span></div>
+ <div class="tt">Incident<br>report</div>
+ <div class="grid">
+  <div class="fld"><span>DATE OF INCIDENT</span><b>SEP 19 2026</b></div>
+  <div class="fld"><span>DURATION</span><b>11.8 hours</b></div>
+  <div class="fld"><span>LOCATION</span><b class="">side-project-final-v3</b></div>
+  <div class="fld"><span>WITNESS</span><b>Claude Code</b></div>
+ </div>
+ <div class="sec">SEVERITY</div>
+ <div class="boxes"><span class="cb"><i></i>minor</span><span class="cb"><i></i>major</span><span class="cb"><i>✕</i>critical</span></div>
+ <div class="sec">INJURIES</div>
+ <div class="boxes"><span class="cb"><i></i>none</span><span class="cb"><i>✕</i>posture</span><span class="cb"><i>✕</i>wrists</span><span class="cb"><i>✕</i>sense of time</span></div>
+ <div class="sec">CONTRIBUTING FACTORS</div>
+ <div class="boxes"><span class="cb"><i>✕</i>coffee consumed</span><span class="cb"><i></i>grass touched</span><span class="cb"><i>✕</i>“just one more”</span></div>
+ <div class="sec">DESCRIPTION OF INCIDENT</div>
+ <div class="story">On Saturday, the employee sat down at side-project-final-v3 and did not get up for 11.8 hours (708 minutes). Claude Code was present throughout and has agreed to testify. No meals were observed. The employee was last heard saying “one more thing.”</div>
+ <div class="row2"><div class="fld"><span>PRIOR OFFENSES</span><b>642 "no"s, 37 in ALL CAPS</b></div>
+   <div class="fld"><span>CORRECTIVE ACTION</span><b>none planned</b></div></div>
+ <div class="sec">WITNESS STATEMENT</div>
+ <div class="ws">“I said ‘You’re absolutely right’ 219 times this year. I stand by most of them.” — Claude Code</div>
+ <div class="rc"><span>ROOT CAUSE</span><b>you</b></div>
+ <div class="sig"><div><div class="scr">~ R. Agent</div><span>WITNESS SIGNATURE</span></div><div><div class="scr"></div><span>EMPLOYEE SIGNATURE</span></div></div>
+ <div class="ft"><span>codewrapped.ai</span><span>FILE WITHIN 24H. WE KNOW YOU WON'T.</span></div>
+ <div class="stamp" style="left:684px;top:97px;transform:rotate(-10deg);font-size:44px">filed</div></div></div></body></html>

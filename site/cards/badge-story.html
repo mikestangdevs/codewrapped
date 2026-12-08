@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.lan{position:absolute;left:50%;top:-40px;width:64px;margin-left:-32px;height:290px;
+ background:repeating-linear-gradient(90deg,#2b2a27 0 6px,#33312d 6px 12px);border-radius:0 0 8px 8px;
+ box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.clip{position:absolute;left:50%;top:-34px;width:120px;height:66px;margin-left:-60px;z-index:3;border-radius:12px;
+ background:linear-gradient(180deg,#cfccc4,#8f8c86);box-shadow:0 6px 10px rgba(0,0,0,.4)}
+.slot{position:absolute;left:24px;right:24px;top:22px;height:18px;border-radius:9px;background:#161514}
+.bdg{position:absolute;inset:0;background:#fbfaf6;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;
+ box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.band{background:#d9362b;color:#fff;text-align:center;padding:58px 20px 26px}
+.hello{font:900 176px/0.9 "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:6px}
+.mni{font:700 44px "Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;letter-spacing:2px;margin-top:8px}
+.write{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 50px;text-align:center}
+.nm{font:700 116px/1.0 "Marker Felt","Chalkboard SE","Comic Sans MS","Bradley Hand",cursive;color:#1f2a44;transform:rotate(-3deg);letter-spacing:-1px}
+.tag{font:500 31px/1.4 "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#6f6a60;margin-top:34px;max-width:640px}
+.aka{font:700 21px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#d9362b;margin-top:24px}
+.why{border-top:3px dashed #cfc7b4;margin:0 46px;padding:24px 0 18px}
+.wl{font:700 18px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:4px;color:#d9362b;margin-bottom:10px}
+.why ul{list-style:none;font:500 29px/1.55 "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a}
+.why li{display:flex;align-items:center;gap:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#d9362b;flex:none}
+.bf{display:flex;justify-content:space-between;background:#1d1c1a;color:#f4f0e6;font:600 17px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;padding:16px 34px}
+</style></head><body>
+<div class="lan"></div>
+<div class="sheet" style="left:90px;top:270px;width:900px;height:1460px;transform:rotate(-2.2deg)">
+ <div class="clip"><div class="slot"></div></div>
+ <div class="bdg">
+  <div class="band"><div class="hello">HELLO</div><div class="mni">my name is</div></div>
+  <div class="write">
+   <div class="nm">The Micromanager</div>
+   <div class="tag">Reads every diff. Rejects most of them. Out loud.</div>
+   <div class="aka">ALSO ANSWERS TO: The Night Shift, The Buzzword Champion</div>
+  </div>
+  <div class="why"><div class="wl">BECAUSE</div><ul><li><span class="dot"></span>told it &quot;no&quot; 642 times</li><li><span class="dot"></span>37% of your hours were after 10pm</li><li><span class="dot"></span>93 buzzwords typed, to a computer</li><li><span class="dot"></span>one sitting lasted 11.8 hours</li><li><span class="dot"></span>6 different agents on staff</li></ul></div>
+  <div class="bf"><span>codewrapped.ai</span><span>DEVELOPER PERSONALITY · 2026</span></div>
+ </div>
+</div></body></html>
