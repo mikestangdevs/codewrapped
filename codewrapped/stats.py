@@ -11,10 +11,30 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import sources
 
 IDLE_CUT_S = 30 * 60
-CACHE_VERSION = 3  # bump when a reader changes what it records
+CACHE_VERSION = 4  # bump when a reader changes what it records
 MEME_WORDS = ["no", "nope", "stop", "wtf", "wrong", "ugh", "bruh"]
 MEME_MAX_CHARS = 280  # longer prompts are mostly pasted logs/specs, not things you typed at it
 MEME_RE = re.compile(r"\b(" + "|".join(MEME_WORDS) + r")\b", re.I)
+# how you talk to it, counted in short prompts like the "no"s
+SLANG = [
+    ("lgtm",         r"\blgtm\b"),
+    ("ship it",      r"\bship\s+it\b"),
+    ("lfg",          r"\blfg\b"),
+    ("cooked",       r"\bcooked\b"),
+    ("vibes",        r"\bvib(?:e|es|ey|ing)\b"),
+    ("make it pop",  r"\bmake\s+it\s+pop\b"),
+    ("bro",          r"\bbro\b"),
+    ("just",         r"\bjust\b"),
+    ("actually",     r"\bactually\b"),
+    ("fix it",       r"\bfix\s+(?:it|this|that)\b"),
+    ("try again",    r"\b(?:try|do\s+it)\s+again\b"),
+    ("still broken", r"\bstill\s+(?:broken|not\s+working|doesn'?t\s+work|failing|wrong|the\s+same)\b"),
+    ("same error",   r"\bsame\s+(?:error|issue|problem|bug)\b"),
+    ("keep going",   r"^\s*(?:keep\s+going|continue|go\s+on|proceed|go)\W*$"),
+    ("yolo",         r"\byolo\b"),
+]
+SLANG_RE = [(l, re.compile(p, re.I)) for l, p in SLANG]
+SHORT_PROMPT_CHARS = 15
 POLITE_RE = re.compile(r"\b(please|pls|plz|thanks|thank you|thx|ty)\b", re.I)
 # buzzwords, ported from buzzcheck (mikestangdevs/lab, experiments/2026-12-07-buzzcheck).
 # case-insensitive, word boundaries; lookarounds drop the honest uses (test harness, docker swarm).
@@ -131,7 +151,7 @@ class Collector:
         self.sess_proj = {}
         self.responses = {}  # key -> (cli, model, t, input, output, cache_write, cache_read, n)
         self.tools = {}  # key -> (cli, name, t)
-        self.prompts = []  # (cli, t, chars, meme words, polite, caps, buzzwords)
+        self.prompts = []  # (cli, t, chars, meme words + "slang:" labels, polite, caps, buzzwords)
         self.tics = []  # (t, {tic: n})
         self._n = 0
         self._uid = os.urandom(8)  # auto keys must not collide across worker processes
@@ -168,6 +188,7 @@ class Collector:
         meme, polite, caps = (), 0, False
         if len(text) <= MEME_MAX_CHARS:
             meme = tuple(w.lower() for w in MEME_RE.findall(text))
+            meme += tuple("slang:" + l for l, rx in SLANG_RE for _ in rx.findall(text))
             polite = len(POLITE_RE.findall(text))
             letters = [ch for ch in text if ch.isalpha()]
             caps = len(letters) >= 6 and all(ch.isupper() for ch in letters)
@@ -400,6 +421,15 @@ def summarize(st, since, tz, until=None):
                 if b - a > longest[0]:
                     longest = (b - a, proj, loc(a).date().isoformat(), cli)
     merged = union(all_iv)
+    # how many sessions ran at once: a sweep over every session's runs
+    edges = sorted([(a, 1) for a, b in all_iv] + [(b, -1) for a, b in all_iv])
+    running = most = 0
+    crowded = 0.0  # seconds with 3+ sessions going
+    prev_t = None
+    for t, d in edges:
+        if prev_t is not None and running >= 3:
+            crowded += t - prev_t
+        running += d; most = max(most, running); prev_t = t
     total_secs = sum(b - a for a, b in merged)
     proj_secs = collections.Counter({p: sum(b - a for a, b in union(iv)) for p, iv in proj_iv.items()})
 
@@ -438,13 +468,18 @@ def summarize(st, since, tz, until=None):
     for cli, name, t in st["tools"].values():
         if lo <= t < hi:
             tools[name] += 1; cli_tools[cli] += 1
-    prompts, meme, buzz = collections.Counter(), collections.Counter(), collections.Counter()
-    polite = caps = chars = 0
+    prompts, meme, slang, buzz = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+    polite = caps = chars = short = 0
     for cli, t, n, words, pol, cap, bz in st["prompts"]:
         if not lo <= t < hi:
             continue
-        prompts[cli] += 1; chars += n; polite += pol; caps += cap
-        meme.update(words); buzz.update(bz)
+        prompts[cli] += 1; chars += n; polite += pol; caps += cap; short += 0 < n <= SHORT_PROMPT_CHARS
+        for w in words:
+            if w.startswith("slang:"):
+                slang[w[6:]] += 1
+            else:
+                meme[w] += 1
+        buzz.update(bz)
     tics, agent_buzz = collections.Counter(), collections.Counter()
     for t, hits in st["tics"]:
         if lo <= t < hi:
@@ -491,6 +526,9 @@ def summarize(st, since, tz, until=None):
         "polite": polite,
         "caps_prompts": caps,
         "prompt_chars_avg": round(chars / max(1, sum(prompts.values()))),
+        "short_prompts": short,
+        "slang": slang.most_common(),
+        "parallel": {"max": most, "hours_3plus": round(crowded / 3600, 1)},
         "agent_tics": dict(tics),
         "buzz": {"you": buzz.most_common(), "agent": agent_buzz.most_common()},
         "meme": {"words": MEME_WORDS, "max_prompt_chars": MEME_MAX_CHARS, "total": sum(meme.values()), "by_word": meme.most_common()},

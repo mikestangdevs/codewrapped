@@ -54,7 +54,7 @@ thirteen forms, each in all three sizes:
 | card | what it is |
 | --- | --- |
 | `receipt` | your year itemized: hours per agent, tokens, tool calls, a barcode of your days |
-| `badge` | "HELLO my name is": your developer personality (the night shift, the micromanager, the marathoner, ...) |
+| `badge` | "HELLO my name is": your developer personality (the night shift, the micromanager, the tokenmaxxer, the middle manager, ...) |
 | `leaderboard` | employee rankings on the break-room board: your agents ranked by hours |
 | `timecard` | punch time card: hours per agent per week, overtime circled |
 | `schedule` | weekly shift schedule: when you actually work, weekday × hour |
@@ -76,6 +76,9 @@ thirteen forms, each in all three sizes:
 - **streak**: most consecutive days with any activity.
 - **the "no" counter**: whole-word `no`, `nope`, `stop`, `wtf`, `wrong`, `ugh`, `bruh` in prompts you typed (not tool output, slash commands or injected context), in prompts up to 280 characters. longer ones are usually pasted logs.
 - **buzzwords**: about 25 terms from [buzzcheck](https://github.com/mikestangdevs/lab/tree/main/experiments/2026-12-07-buzzcheck) (agentic, harness, 10x, seamless, ...), in your prompts and in what the agents wrote back.
+- **slang**: "lgtm", "ship it", "bro", "just", "still broken", "same error", "try again", prompts that are only "continue", and a few more, counted the same way as the "no"s. prompts under 15 characters are counted too.
+- **parallel sessions**: the most sessions you had going at once, and the hours with three or more.
+- **titles**: the -maxxing titles your numbers earn (tokenmaxxing, claudemaxxing, parallelmaxxing, cachemaxxing, nightmaxxing, ...), from `titles()` in `codewrapped/roast.py`.
 - **personality**: the strongest of a handful of rules over the numbers above (`codewrapped/forms_b.py`).
 - **the roast**: rule-picked lines over the same numbers (`codewrapped/roast.py`), plus the agent's verbal tics ("you're absolutely right", apologies, "let me").
 

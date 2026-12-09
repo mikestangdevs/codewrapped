@@ -79,7 +79,8 @@ def main(argv=None):
         persona = archetype(s)[0]
     except ImportError:
         persona = None
-    t.receipt(s, card.fmt_big, card.fmt_hours, line, index, made and (len(made), os.path.join(out, "png")), persona)
+    t.receipt(s, card.fmt_big, card.fmt_hours, line, index, made and (len(made), os.path.join(out, "png")), persona,
+              [t for t, _ in roast.titles(s)])
     if a.serve:
         view.serve(out, a.host, a.serve)
     elif not a.no_open and not view.open_page(index):

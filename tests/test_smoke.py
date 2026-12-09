@@ -57,7 +57,7 @@ def build_home(home, proj):
     # claude code
     write_jsonl(os.path.join(home, ".claude", "projects", "-x-demo", "s1.jsonl"), [
         {"type": "user", "timestamp": iso(at(0)), "cwd": proj, "promptSource": "typed",
-         "message": {"content": "no, make it agentic please"}},
+         "message": {"content": "no bro, still broken. make it agentic please"}},
         {"type": "assistant", "timestamp": iso(at(5)), "requestId": "r1",
          "message": {"id": "m1", "model": "claude-opus-5-5", "usage": {"input_tokens": 10, "output_tokens": 20},
                      "content": [{"type": "text", "text": "You're absolutely right!"},
@@ -173,11 +173,14 @@ class Smoke(unittest.TestCase):
                     self.assertGreater(got[agent]["tokens"], 0)
             self.assertEqual(s["top_projects"][0][0], "demo-project")
             self.assertGreaterEqual(s["meme"]["total"], 5)
+            self.assertEqual(dict(s["slang"]).get("bro"), 1)
+            self.assertEqual(dict(s["slang"]).get("still broken"), 1)
             self.assertIn("Bash", dict(s["top_tools"]))
             # the wrap folder: page with stats inlined, every card at every size
             page = read(os.path.join(out, "index.html"))
             self.assertNotIn("/*__STATS__*/null", page)
             self.assertNotIn("/*__FILES__*/null", page)
+            self.assertIn('"post":"', page)
             sys.path.insert(0, ROOT)
             from codewrapped import card, view
             cards = os.listdir(os.path.join(out, "cards"))

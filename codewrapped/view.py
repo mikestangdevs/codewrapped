@@ -99,7 +99,9 @@ def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=
         name, tagline, reasons = archetype(s)
         page["archetype"] = {"name": name, "tagline": tagline, "reasons": reasons}
     except ImportError:
-        pass
+        name = None
+    page["titles"] = roast.titles(s)
+    page["post"] = roast.post(s, name)
     tpl = open(TEMPLATE, encoding="utf-8").read()
     files = {"png": made, "size": size, "cards": list(CARDS), "meta": {k: CARD_META.get(k) for k in CARDS},
              "logos": logos.all_svgs()}

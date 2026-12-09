@@ -114,6 +114,7 @@ function facts(S) {
     noCount: num((S.meme || {}).total), rightCount: num((S.agent_tics || {}).absolutely_right),
     streak: num(S.longest_streak_days),
     arch: S.archetype && S.archetype.name ? S.archetype : null,
+    titles: (S.titles || []).filter(t => t && t[0]).map(t => String(t[0]).toLowerCase()),
   };
 }
 
@@ -322,7 +323,7 @@ function buildStory(S, F, opts = {}) {
     { id: "intro", dur: 4.5, dots: "intro", title: "Intro", html: `<div class="copy" style="bottom:12cqw"><div class="kick">codewrapped · ${esc(f.label)}</div><div class="big">Your ${f.yearWord ? esc(f.yearWord) : "time"} with your coding agents.</div><div class="note">${f.agents.length} agent${f.agents.length === 1 ? "" : "s"}, ${commas(f.sessions)} sessions, one of you. We kept the receipts.</div></div>` },
     { id: "hours", dur: 5, dots: "hours", title: "Hours", html: `<div class="copy" style="top:19cqw"><div class="kick">You spent</div></div><div class="copy" style="bottom:12cqw"><div class="mid">hours with your agents.</div><div class="note">${hoursNote}</div></div>` },
     card("receipt", "the receipt", 6.5),
-    { id: "personality", dur: 6.5, dots: "drum", title: "Your personality", skip: !f.arch, html: f.arch ? `<div class="copy drumroll" style="bottom:30cqw"><div class="mid">Your developer personality is…</div></div><div class="copy" style="bottom:10cqw"><div class="kick reveal">Your developer personality is</div><div class="big reveal" style="font-size:11cqw">${esc(f.arch.name)}</div><div class="note reveal">${esc(f.arch.tagline || "")}</div>${why ? `<ul class="why reveal">${why}</ul>` : ""}</div>` : "" },
+    { id: "personality", dur: 6.5, dots: "drum", title: "Your personality", skip: !f.arch, html: f.arch ? `<div class="copy drumroll" style="bottom:30cqw"><div class="mid">Your developer personality is…</div></div><div class="copy" style="bottom:10cqw"><div class="kick reveal">Your developer personality is</div><div class="big reveal" style="font-size:11cqw">${esc(f.arch.name)}</div><div class="note reveal">${esc(f.arch.tagline || "")}</div>${why ? `<ul class="why reveal">${why}</ul>` : ""}${f.titles.length ? `<div class="kick reveal" style="margin-top:4cqw">Certified ${f.titles.slice(0, 3).map(esc).join(" · ")}</div>` : ""}</div>` : "" },
     card("badge", "hello, my name is"),
     { id: "who", dur: 5.5, dots: "clock", title: "Who clocked in", skip: !f.agents.length, html: `<div class="copy" style="top:19cqw"><div class="kick">Who clocked in</div><div class="mid">${whoHead}</div></div><div class="rows">${f.agents.slice(0, 5).map(a => `<div><span>${agentMark(a, F)}${esc(a.name)}</span><b>${hrs(a.hours)} h</b></div>`).join("")}</div>` },
     { id: "leaderboard", dur: 6.5, title: "The leaderboard", skip: f.agents.length < 2, html: `<div class="copy" style="top:19cqw"><div class="kick">The leaderboard</div><div class="mid">Employee of the month: ${top ? esc(top.name) : ""}.</div></div><ol class="lb">${board}</ol>` },

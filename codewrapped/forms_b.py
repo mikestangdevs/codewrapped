@@ -76,6 +76,13 @@ def _personalities(s):
     polite = _n(s.get("polite"))
     p = max(prompts, 1)
     top_tool = (s.get("top_tools") or [["", 0]])[0][0]
+    tok = s.get("tokens") or {}
+    tph = _n(tok.get("total")) / hours if hours >= 10 else 0
+    cache = _n(tok.get("cache_read")) / _n(tok.get("total")) if _n(tok.get("total")) >= 1e8 else 0
+    short = _n(s.get("short_prompts"))
+    crowded = _n((s.get("parallel") or {}).get("hours_3plus"))
+    slang = dict(s.get("slang") or [])
+    broken = sum(_n(slang.get(k)) for k in ("still broken", "same error", "try again", "fix it"))
 
     cands = [
         ("The Night Shift", "Does their best work when the office is empty and the light is blue.",
@@ -97,6 +104,16 @@ def _personalities(s):
          chars / 900, f"{int(chars):,} characters per prompt, on average"),
         ("The Polite One", "Says please to the machine. Will be spared.",
          polite / p / .04, f"{int(polite):,} pleases and thank-yous"),
+        ("The Tokenmaxxer", "Measures productivity in tokens. Has never once looked at the bill.",
+         tph / 60e6, f"{tph / 1e6:,.0f}M tokens an hour"),
+        ("The Context Hoarder", "Pastes the whole repo. Every time. Just in case.",
+         (cache - .9) / .06 if cache > .9 else 0, f"{cache * 100:.0f}% of tokens were re-reading context"),
+        ("The One-Word Prompter", "“fix”. “again”. “no”. A poet of few words.",
+         short / p / .3, f"{short / p * 100:.0f}% of prompts under 15 characters"),
+        ("The Middle Manager", "Runs four agents at once and calls it a standup.",
+         crowded / max(hours, 1) / .15, f"{crowded:,.0f} hours with 3+ sessions going at once"),
+        ("The Broken Record", "Same error. Same prompt. Different result, hopefully.",
+         broken / p / .03, f'said "still broken" or "try again" {int(broken):,} times'),
         ("The 9-to-5er", "Clocks in, ships, clocks out. Suspiciously healthy.",
          nine5 / tot_h / .62, f"{nine5 / tot_h * 100:.0f}% of hours on weekdays, 9 to 5"),
     ]
@@ -119,7 +136,8 @@ def badge_html(s, size="portrait", demo=False, redact=False):
     ranked = _personalities(s)
     name, tag, reasons = ranked[0]
     reasons = reasons[:{"square": 2, "portrait": 3, "story": 5}[size]]
-    aka = [r[0] for r in ranked[1:3]] if size != "square" else []
+    from .roast import titles
+    aka = ([t for t, _ in titles(s)[:2]] or [r[0] for r in ranked[1:3]]) if size != "square" else []
     bw = {"square": 800, "portrait": 860, "story": 900}[size]
     bh = {"square": 880, "portrait": 1000, "story": 1460}[size]
     left, top = (W - bw) // 2, (H - bh) // 2 + 40

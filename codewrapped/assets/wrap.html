@@ -246,7 +246,7 @@ $("#brandLabel").textContent = f.label;
 $("#slabel").textContent = f.label;
 
 /* ------------------------------------------------------------------ what you post (only if you choose to) */
-const shareText = [
+const shareText = S.post ? `${S.post} Wrapped with https://codewrapped.ai` : [
   f.hours >= 1 ? `I spent ${hrs(f.hours)} hours with my coding agents${f.yearWord ? ` in ${f.yearWord}` : ""}.` : `My coding agents and I had a quiet year.`,
   f.arch ? `Apparently I'm ${f.arch.name}.` : "",
   top && f.agents.length > 1 ? `${top.name} basically lives with me now.` : top ? `Just me and ${top.name}.` : "",

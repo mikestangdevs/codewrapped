@@ -119,7 +119,7 @@ class Term:
 
     # ------------------------------------------------------------------ receipt
 
-    def receipt(self, s, fmt_big, fmt_hours, roast_line=None, index=None, pngs=None, persona=None):
+    def receipt(self, s, fmt_big, fmt_hours, roast_line=None, index=None, pngs=None, persona=None, titles=()):
         W = 34
         d = 0.025  # seconds per printed line: a receipt printer, not a slideshow
         rule = self.c(("─" if self.blocks else "-") * W, DIM)
@@ -153,6 +153,8 @@ class Term:
             self.say("  " + spark + "  " + self.c("← your days", DIM), d)
         if persona:
             self.say("  " + self.c("YOU ARE: ", DIM) + self.c(persona, RED, bold=True), d)
+        if titles:
+            self.say("  " + self.c("CERTIFIED: ", DIM) + self.c(" · ".join(t.lower() for t in titles[:3]), PAPER, bold=True), d)
         if roast_line:
             for line in _wrap(f'"{roast_line}"', W + 12):
                 self.say("  " + self.c(line, DIM), d)

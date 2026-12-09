@@ -83,6 +83,7 @@ def main():
     stats = {k: v for k, v in s.items() if not k.startswith("daily_")}
     stats["roasts"] = [list(r) for r in roast.roasts(s)]
     stats["archetype"] = dict(zip(("name", "tagline", "reasons"), archetype(s)))
+    stats["titles"] = [list(t) for t in roast.titles(s)]
     files = {"cards": list(view.CARDS), "meta": {k: view.CARD_META.get(k) for k in view.CARDS}, "logos": logos.all_svgs()}
     story = open(os.path.join(os.path.dirname(HERE), "codewrapped", "assets", "story.js"), encoding="utf-8").read()
 
