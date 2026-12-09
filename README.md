@@ -138,7 +138,7 @@ ci runs the tests on macOS, Linux and Windows with python 3.9 and 3.13.
 
 ## credits
 
-streak and busiest-day logic is ported from [git-wrapped](https://github.com/gabriel-pineda/git-wrapped-api) (MIT, see `LICENSE-upstream-git-wrapped`), which was the inspiration. agent marks for claude, cursor, gemini and opencode are from [simple icons](https://simpleicons.org) (CC0); the trademarks belong to their owners. not affiliated with spotify or any agent vendor.
+streak and busiest-day logic is ported from [git-wrapped](https://github.com/gabriel-pineda/git-wrapped-api) (MIT, see `LICENSE-upstream-git-wrapped`), which was the inspiration. agent marks for cursor, gemini and opencode are from [simple icons](https://simpleicons.org) (CC0); the trademarks belong to their owners. not affiliated with spotify or any agent vendor.
 
 ## license
 
