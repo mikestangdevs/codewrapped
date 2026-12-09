@@ -302,7 +302,7 @@ footer .wrap{position:relative}
     <h1 class="h">Spotify Wrapped for your coding agents.</h1>
     <p>Your agents are staff. You get the paperwork: a receipt, a parking ticket, buzzword bingo, your developer personality, and a performance review that roasts you <em>and</em> them.</p>
     <div class="install" data-install></div>
-    <div class="status"><i></i><span>opens your wrap in the browser · runs locally · uploads nothing unless you share</span></div>
+    <div class="status"><i></i><span>opens your wrap in the browser · runs locally · uploads nothing</span></div>
   </div>
 </header>
 
@@ -392,7 +392,6 @@ wrote codewrapped-<span data-s="label">2026</span>/
         <li>Cards show totals, never what you or an agent wrote.</li>
         <li>Only word counts survive the read. The words don't.</li>
         <li><span><code>--redact-projects</code> keeps folder names off the cards.</span></li>
-        <li>Share links are opt-in: posting with one uploads a single image of your headline numbers and three cards to codewrapped.ai so your post can show it. Copy &amp; paste instead and nothing is uploaded.</li>
       </ul>
       <div class="folder" aria-hidden="true">
         <div class="lab">PERSONNEL FILE · YOU</div>
@@ -403,7 +402,7 @@ wrote codewrapped-<span data-s="label">2026</span>/
     </div>
     <div class="faq reveal">
       <div class="kicker" style="margin-bottom:22px">Questions from the break room</div>
-      <details><summary>Does anything leave my machine?</summary><p>Not unless you choose a share link. Reading your logs, the arithmetic and the cards all happen locally. When you post, you pick: a share link uploads one image (your headline numbers and three cards) to codewrapped.ai so the post can show it, or copy &amp; paste attaches the card yourself and uploads nothing.</p></details>
+      <details><summary>Does anything leave my machine?</summary><p>No. Reading your logs, the arithmetic and the cards all happen on your machine, and the CLI makes no network calls. When you post, the card is copied to your clipboard and you paste it into the post yourself.</p></details>
       <details><summary>What do I need installed?</summary><p>Python 3.9 or newer and Chrome, Chromium, Edge or Brave. No pip installs, no node_modules. Set <code>CHROME=/path/to/browser</code> if it can't find one.</p></details>
       <details><summary>How are “hours” counted?</summary><p>Inside a session, activity less than 30 minutes apart counts as one stretch. Stretches from parallel sessions and parallel agents are merged, so nothing is counted twice. It's time your agents were working, not time you were at the keyboard.</p></details>
       <details><summary>How long does it take?</summary><p>The first run reads everything in parallel; gigabytes of logs take tens of seconds. After that it caches per file and only re-reads what changed, so reruns take a couple of seconds.</p></details>

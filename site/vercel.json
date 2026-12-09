@@ -60,20 +60,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/w/:id/card.png",
-      "destination": "/api/img?id=:id"
-    },
-    {
-      "source": "/w/:id",
-      "destination": "/api/w?id=:id"
-    }
-  ],
-  "functions": {
-    "api/*.js": {
-      "maxDuration": 10
-    }
-  }
+  ]
 }
