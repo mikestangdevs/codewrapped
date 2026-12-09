@@ -166,11 +166,10 @@ def summary_html(s, size="portrait", demo=False, redact=False):
     if size == "story":
         misc.append(row("Longest sitting", f"{s['longest_session']['hours']:g} h"))
         misc.append(row("Busiest day", (s.get("busiest_weekday") or "-")[:3].upper()))
-    top = roast.roasts(s, redact)
+    top = roast.surfaces(s, redact)["note"]  # not one of the review card's findings
     note = ""
     if top and size != "square":
-        _, _, big, line = top[0]
-        note = f'<div class="note">CASHIER\'S NOTE: {e(big)} {e(line)}</div>'
+        note = f'<div class="note">CASHIER\'S NOTE: {e(top["big"])} {e(top["line"])}</div>'
     order = f"#{s['sessions']:06d}"
     n_agents = len(agents)
     body = f"""{'<div class="demo">DEMO DATA</div>' if demo else ''}
@@ -302,9 +301,9 @@ tfoot td,tfoot th{{border-top:2px solid {INK};padding:{fs * .35:.0f}px 4px;color
 def roast_html(s, size="portrait", demo=False, redact=False):
     W, H = SIZES[size]
     n_you, n_agent = {"square": (2, 1), "portrait": (3, 2), "story": (5, 3)}[size]
-    rs = roast.roasts(s, redact)
-    you = [r for r in rs if r[1] == "you"][:n_you]
-    agent = [r for r in rs if r[1] == "agent"][:n_agent]
+    sf = roast.surfaces(s, redact, n_you, n_agent)
+    you, agent = sf["you"], sf["agent"]
+    ticked, verdict, blame = roast.verdict(s, redact)
     fs = {"square": 21, "portrait": 24, "story": 26}[size]
     pw, ph = W - 120, H - 120
 
@@ -312,8 +311,8 @@ def roast_html(s, size="portrait", demo=False, redact=False):
         if not rows:
             return '<div class="f"><div class="fi">--</div><div class="fb">0</div><div class="ft">findings. Suspiciously clean.</div></div>'
         return "".join(
-            f'<div class="f"><div class="fi">{start + i:02d}</div><div class="fb">{e(big)}</div><div class="ft">{e(line)}</div></div>'
-            for i, (_, _, big, line) in enumerate(rows))
+            f'<div class="f"><div class="fi">{start + i:02d}</div><div class="fb">{e(r["big"])}</div><div class="ft">{e(r["line"])}</div></div>'
+            for i, r in enumerate(rows))
     box = lambda label, on: f'<span class="cb"><i>{"✕" if on else ""}</i>{label}</span>'
     body = f"""{'<div class="demo">DEMO DATA</div>' if demo else ''}
 <div class="sheet" style="left:60px;top:60px;width:{pw}px;height:{ph}px;transform:rotate(-.7deg)">
@@ -323,9 +322,9 @@ def roast_html(s, size="portrait", demo=False, redact=False):
  <div class="meta"><div><span>EMPLOYEE</span><b>you</b></div><div><span>REVIEWER</span><b>your agents</b></div><div><span>PERIOD</span><b>{e(period(s))}</b></div></div>
  <div class="sec">FINDINGS: YOU</div>{findings(you, 1)}
  <div class="sec">FINDINGS: YOUR AGENTS</div>{findings(agent, len(you) + 1)}
- <div class="rate"><span class="rl">OVERALL</span>{box("exceeds", False)}{box("meets", False)}{box("needs improvement", True)}</div>
+ <div class="rate"><span class="rl">OVERALL</span>{box("exceeds", ticked == 0)}{box("meets", ticked == 1)}{box("needs improvement", ticked == 2)}</div>
  <div class="foot"><span>{e(SITE)}</span><span>employee signature ____________</span></div>
- {stamp("needs improvement", pw - fs * 17.5, ph - fs * 13, -8, fs * 1.3, "both of you")}
+ {stamp(verdict, pw - fs * (len(verdict) * 1.0 + 2.8), ph - fs * 13, -8, fs * 1.3, blame)}
 </div></div>"""
     css = f""".paper{{font-size:{fs}px;line-height:1.35;display:flex;flex-direction:column}}
 .hdr{{display:flex;justify-content:space-between;font-size:{fs * .7:.0f}px;letter-spacing:2px;color:{INK2}}}

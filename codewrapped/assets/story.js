@@ -111,6 +111,7 @@ function facts(S) {
     agents: (S.agents || []).filter(a => num(a.hours) > 0 || num(a.sessions) > 0).sort((a, b) => num(b.hours) - num(a.hours)),
     models: (S.models || []).filter(m => m && m[0]),
     roasts: (S.roasts || []).filter(r => r && r.length >= 4),
+    notes: (S.notes || []).filter(r => r && r.length >= 4), // findings kept off the review card, for the notes page
     noCount: num((S.meme || {}).total), rightCount: num((S.agent_tics || {}).absolutely_right),
     streak: num(S.longest_streak_days),
     arch: S.archetype && S.archetype.name ? S.archetype : null,
@@ -312,7 +313,7 @@ function buildStory(S, F, opts = {}) {
   const m0 = f.models[0], m1 = f.models[1];
   const runnerUp = m1 ? ` Runner-up ${esc(prettyModel(m1[0]))} had ${big(m1[1])}.${num(m1[1]) < num(m0[1]) / 3 ? " It was never close." : ""}` : " It had no competition. Literally.";
   const whoHead = !top ? "Nobody clocked in." : f.agents.length === 1 ? `${esc(top.name)} works alone.` : `${esc(top.name)} basically lives here.`;
-  const finds = f.roasts.slice(0, 3).map(r => `<div><b${String(r[2]).length > 6 ? ' class="long"' : ""}>${esc(r[2])}</b><span>${esc(r[3])}</span></div>`).join("")
+  const finds = (f.notes.length ? f.notes : f.roasts).slice(0, 3).map(r => `<div><b${String(r[2]).length > 6 ? ' class="long"' : ""}>${esc(r[2])}</b><span>${esc(r[3])}</span></div>`).join("")
     || `<div><b>0</b><span>findings. Your logs are suspiciously clean.</span></div>`;
   const notesSub = f.noCount && !f.roasts.length ? `You told them <b>“no” ${commas(f.noCount)} times</b>.${f.rightCount ? ` They said <b>“You're absolutely right”</b> ${commas(f.rightCount)} times.` : ""}` : "";
   const ranked = f.agents.slice(0, 6), n = ranked.length;

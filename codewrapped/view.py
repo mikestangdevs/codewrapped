@@ -93,7 +93,9 @@ def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=
         else:
             print("codewrapped: no chrome/chromium/edge/brave found, skipping PNGs (the page still works).\n"
                   "  set CHROME=/path/to/browser or run: npx playwright install chromium", file=sys.stderr)
-    page = dict(s, roasts=roast.roasts(s, redact))
+    # the story's "your agents have notes" page gets its own findings, not the review card's
+    page = dict(s, roasts=roast.roasts(s, redact),
+                notes=[(r["score"], r["who"], r["big"], r["line"]) for r in roast.surfaces(s, redact)["notes"]])
     try:
         from .forms_b import archetype
         name, tagline, reasons = archetype(s)
@@ -101,7 +103,7 @@ def write(s, out, size="portrait", pngs=("receipt", "timecard", "review"), demo=
     except ImportError:
         name = None
     page["titles"] = roast.titles(s)
-    page["post"] = roast.post(s, name)
+    page["post"] = roast.post(s, name, redact=redact)
     tpl = open(TEMPLATE, encoding="utf-8").read()
     files = {"png": made, "size": size, "cards": list(CARDS), "meta": {k: CARD_META.get(k) for k in CARDS},
              "logos": logos.all_svgs()}

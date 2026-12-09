@@ -82,6 +82,7 @@ def main():
     # the same shape the CLI hands wrap.html, minus the per-day series the page never reads
     stats = {k: v for k, v in s.items() if not k.startswith("daily_")}
     stats["roasts"] = [list(r) for r in roast.roasts(s)]
+    stats["notes"] = [[r["score"], r["who"], r["big"], r["line"]] for r in roast.surfaces(s)["notes"]]
     stats["archetype"] = dict(zip(("name", "tagline", "reasons"), archetype(s)))
     stats["titles"] = [list(t) for t in roast.titles(s)]
     files = {"cards": list(view.CARDS), "meta": {k: view.CARD_META.get(k) for k in view.CARDS}, "logos": logos.all_svgs()}

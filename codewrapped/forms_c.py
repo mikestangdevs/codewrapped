@@ -1,6 +1,6 @@
 """codewrapped: the leaderboard. your agents ranked by hours on the clock, pinned to the
 break-room board."""
-from . import card, logos
+from . import card, logos, roast
 from .card import PAPER, INK, INK2, RULE, STAMP, SANS, MONO, SITE, e
 
 CORK, CORK_DARK = "#b88a57", "#9c7142"
@@ -34,8 +34,20 @@ def leaderboard_html(s, size="portrait", demo=False, redact=False):
 </div>''')
     if not rows:
         rows.append('<div class="empty">No one clocked in.<br>The board is spotless. Suspicious.</div>')
-    note = ("Ranked by hours on the clock. Ties broken by vibes." if len(agents) > 1 else
-            "Only one employee. Ranked first by default. Don't let it go to its head.")
+    if len(agents) > 1:
+        last = agents[-1]
+        note = roast.pick(s, "board", [
+            "Ranked by hours on the clock. Ties broken by vibes.",
+            "Ranked by hours on the clock. Appeals go to /dev/null.",
+            f"Ranked by hours. {last.get('name') or last.get('id')}: see me after standup.",
+            "Ranked by hours on the clock. Bonuses are paid in context.",
+        ])
+    else:
+        note = roast.pick(s, "board1", [
+            "Only one employee. Ranked first by default. Don't let it go to its head.",
+            "A one-agent office. First place and last place, same desk.",
+            "No competition on file. The trophy is a participation trophy.",
+        ])
     # on the #1 row, between the name and the hours
     stamp = card.stamp("top performer", W - 140 - fs * 18.5, {"square": 150, "portrait": 150, "story": 176}[size],
                        -8, fs * .95) if len(agents) > 1 else ""

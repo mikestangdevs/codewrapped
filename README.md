@@ -79,8 +79,8 @@ thirteen forms, each in all three sizes:
 - **slang**: "lgtm", "ship it", "bro", "just", "still broken", "same error", "try again", prompts that are only "continue", and a few more, counted the same way as the "no"s. prompts under 15 characters are counted too.
 - **parallel sessions**: the most sessions you had going at once, and the hours with three or more.
 - **titles**: the -maxxing titles your numbers earn (tokenmaxxing, claudemaxxing, parallelmaxxing, cachemaxxing, nightmaxxing, ...), from `titles()` in `codewrapped/roast.py`.
-- **personality**: the strongest of a handful of rules over the numbers above (`codewrapped/forms_b.py`).
-- **the roast**: rule-picked lines over the same numbers (`codewrapped/roast.py`), plus the agent's verbal tics ("you're absolutely right", apologies, "let me").
+- **personality**: whichever of twenty traits you overdo most, each scored by how far past normal you are (`codewrapped/forms_b.py`).
+- **the roast**: rule-picked lines over the same numbers (`codewrapped/roast.py`), ranked by how extreme you are on each, in a phrasing seeded from your own history, so two people rarely get the same paperwork. plus the agent's verbal tics ("you're absolutely right", apologies, "let me").
 
 ## where it looks
 

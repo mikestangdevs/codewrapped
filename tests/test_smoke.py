@@ -207,6 +207,58 @@ class Smoke(unittest.TestCase):
                     self.assertNotIn("None", html.replace("display:none", ""))
 
 
+class Unique(unittest.TestCase):
+    """two different people should not get the same paperwork"""
+
+    def people(self):
+        sys.path.insert(0, ROOT)
+        a = json.loads(read(os.path.join(ROOT, "site", "fake.json")))
+        # someone else: started on another day, runs a crowd of agents, says thanks, never says no
+        b = json.loads(json.dumps(a))
+        b["range"]["first_event"] = "2026-01-19T07:03:11-08:00"
+        b.update(polite=900, caps_prompts=0, short_prompts=200, prompt_chars_avg=1900, longest_streak_days=160,
+                 parallel={"max": 20, "hours_3plus": 400.0}, meme={"total": 40, "by_word": [["no", 40]]},
+                 slang=[["just", 300], ["lgtm", 40]], agent_tics={"lets": 900, "apologies": 400})
+        return a, b
+
+    def test_different_people_different_review(self):
+        from codewrapped import roast
+        a, b = self.people()
+        lines = lambda s: {r["line"] for k in ("you", "agent") for r in roast.surfaces(s)[k]}
+        self.assertLessEqual(len(lines(a) & lines(b)), 1, lines(a) & lines(b))
+        self.assertNotEqual(roast.titles(a)[0][0], roast.titles(b)[0][0])
+        self.assertNotEqual(roast.verdict(a)[1:], roast.verdict(b)[1:])
+        self.assertNotEqual(roast.post(a), roast.post(b))
+
+    def test_same_person_same_paperwork(self):
+        from codewrapped import roast, view
+        a, _ = self.people()
+        self.assertEqual(roast.ranked(a), roast.ranked(json.loads(json.dumps(a))))
+        for name, make in view.CARDS.items():
+            self.assertEqual(make(a, "portrait", False, False), make(a, "portrait", False, False), name)
+
+    def test_surfaces_do_not_repeat_each_other(self):
+        from codewrapped import roast
+        for s in self.people():
+            sf = roast.surfaces(s)
+            keys = [r["key"] for k in ("you", "agent", "post", "notes") for r in sf[k]] + [sf["note"]["key"]]
+            self.assertEqual(len(keys), len(set(keys)), keys)
+            self.assertLessEqual(len(roast.post(s, "The Intern")), 230)
+
+    def test_every_roast_has_phrasings_and_fits(self):
+        from codewrapped import roast
+        a, b = self.people()
+        seen = {}
+        for base in (a, b):
+            for i in range(40):  # other people, same numbers: only the seed moves
+                s = dict(base, range=dict(base["range"], first_event=f"2026-02-{i % 28 + 1:02d}T10:{i:02d}:00Z"))
+                for r in roast.ranked(s):
+                    seen.setdefault(r["key"], set()).add(r["line"])
+                    self.assertNotIn("None", r["line"])
+        for key, lines in seen.items():
+            self.assertGreaterEqual(len(lines), 3, f"{key} has one phrasing: {lines}")
+
+
 class SiteInSync(unittest.TestCase):
     def test_site_carries_current_story_js(self):
         """site/index.html inlines assets/story.js at build time; rerun site/build_cards.py if this fails"""

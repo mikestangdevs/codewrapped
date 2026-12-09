@@ -6,12 +6,17 @@
   incident   an incident report for your longest session
 """
 import datetime as dt, math
-from . import card
+from . import card, roast
+from .roast import lvl, lin
 from .card import DESK, PAPER, INK, INK2, RULE, STAMP, MONO, SANS, SITE, e, stamp, page
 
 MARKER = '"Marker Felt","Chalkboard SE","Comic Sans MS","Bradley Hand",cursive'
 MANILA, MANILA_EDGE = "#e9d3a0", "#cdb27a"
 DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+# your most-used phrase, as the last thing anyone heard you say (incident report)
+LAST_WORDS = {"just": "just one more thing", "fix it": "fix it", "try again": "try again", "keep going": "keep going",
+              "still broken": "it's still broken", "same error": "same error", "ship it": "ship it", "lfg": "lfg",
+              "actually": "actually, one more thing"}
 
 
 def _n(x):
@@ -84,45 +89,87 @@ def _personalities(s):
     slang = dict(s.get("slang") or [])
     broken = sum(_n(slang.get(k)) for k in ("still broken", "same error", "try again", "fix it"))
 
+    real = roast.real_agents(s)
+    real_share = max((_n(a["hours"]) for a in real), default=0) / (sum(_n(a["hours"]) for a in real) or 1)
+    agent_calls = max(agent_calls, roast.subagent_calls(s))
+    wknd = sum(_n(v) for d in (5, 6) for v in week[d]) / tot_h if week and len(week) == 7 else 0
+    streak = _n(s.get("longest_streak_days"))
+    bash = _n(tools.get("Bash")) / calls if calls else 0
+    caps = _n(s.get("caps_prompts"))
+    yolo = sum(_n(slang.get(k)) for k in ("ship it", "lfg", "yolo", "vibes", "lgtm", "cooked"))
+    tag = lambda name, *options: roast.pick(s, "tag:" + name, options)
+
+    # (name, tagline, score 0..1, why). every score is "how far past normal", so the winner is
+    # the thing you overdo most. the commonest traits are capped so they don't win by default.
     cands = [
-        ("The Night Shift", "Does their best work when the office is empty and the light is blue.",
-         late / tot_h / .22, f"{late / tot_h * 100:.0f}% of your hours were after 10pm"),
-        ("The Micromanager", "Reads every diff. Rejects most of them. Out loud.",
-         no / p / .035, f'told it "no" {int(no):,} times'),
-        ("The Buzzword Champion", "Speaks fluent deck. Prompts in bullet points.",
-         buzz / p / .008, f"{int(buzz):,} buzzwords typed, to a computer"),
-        ("The Delegator", "Why do it yourself when an agent can spawn an agent?",
-         agent_calls / max(calls, 1) / .012, f"{int(agent_calls):,} jobs handed to subagents"),
-        ("The Marathoner", "Hydration is a suggestion. Sessions are a lifestyle.",
-         ls / 9, f"one sitting lasted {ls:g} hours"),
-        ("The Polyamorist", "Never met an agent they wouldn't try.",
-         (len(agents) - 1) / 4.5, f"{len(agents)} different agents on staff"),
-        ("The Loyalist", "Found their agent. Stopped looking.",
-         (top_share - .75) / .2 if len(agents) >= 1 and top_share >= .9 else 0,
+        ("The Night Shift", tag("night", "Does their best work when the office is empty and the light is blue.",
+                                "Clocks in when everyone else clocks out. Nobody asked them to."),
+         lin(late / tot_h, .2, .55), f"{late / tot_h * 100:.0f}% of your hours were after 10pm"),
+        ("The Micromanager", tag("micro", "Reads every diff. Rejects most of them. Out loud.",
+                                 "Trusts the agent completely, one “no” at a time."),
+         lvl(no / p, .04, .15), f'told it "no" {int(no):,} times'),
+        ("The Buzzword Champion", tag("buzz", "Speaks fluent deck. Prompts in bullet points.",
+                                      "Could pitch a for-loop to investors."),
+         lvl(buzz / p, .005, .05), f"{int(buzz):,} buzzwords typed, to a computer"),
+        ("The Delegator", tag("deleg", "Why do it yourself when an agent can spawn an agent?",
+                              "Has agents for their agents. Reads none of the minutes."),
+         lvl(agent_calls / max(calls, 1), .003, .03), f"{int(agent_calls):,} jobs handed to subagents"),
+        ("The Marathoner", tag("marathon", "Hydration is a suggestion. Sessions are a lifestyle.",
+                               "Sat down once. Technically still sitting."),
+         lvl(ls, 6, 20), f"one sitting lasted {ls:g} hours"),
+        ("The Polyamorist", tag("poly", "Never met an agent they wouldn't try.",
+                                "Loyal to no model. Benchmarks them all on feelings."),
+         lin(len(real), 2.5, 6) * (1 if real_share < .75 else .5), f"{len(agents)} different agents on staff"),
+        ("The Loyalist", tag("loyal", "Found their agent. Stopped looking.",
+                             "One agent. For better or worse. Mostly worse, some weeks."),
+         .6 * lin(top_share, .9, 1) if agents else 0,
          f"{top_share * 100:.0f}% of hours with {agents[0]['name'] if agents else 'one agent'}"),
-        ("The Novelist", "Every prompt is a chapter. Some are a trilogy.",
-         chars / 900, f"{int(chars):,} characters per prompt, on average"),
-        ("The Polite One", "Says please to the machine. Will be spared.",
-         polite / p / .04, f"{int(polite):,} pleases and thank-yous"),
-        ("The Tokenmaxxer", "Measures productivity in tokens. Has never once looked at the bill.",
-         tph / 60e6, f"{tph / 1e6:,.0f}M tokens an hour"),
-        ("The Context Hoarder", "Pastes the whole repo. Every time. Just in case.",
-         (cache - .9) / .06 if cache > .9 else 0, f"{cache * 100:.0f}% of tokens were re-reading context"),
-        ("The One-Word Prompter", "“fix”. “again”. “no”. A poet of few words.",
-         short / p / .3, f"{short / p * 100:.0f}% of prompts under 15 characters"),
-        ("The Middle Manager", "Runs four agents at once and calls it a standup.",
-         crowded / max(hours, 1) / .15, f"{crowded:,.0f} hours with 3+ sessions going at once"),
-        ("The Broken Record", "Same error. Same prompt. Different result, hopefully.",
-         broken / p / .03, f'said "still broken" or "try again" {int(broken):,} times'),
-        ("The 9-to-5er", "Clocks in, ships, clocks out. Suspiciously healthy.",
-         nine5 / tot_h / .62, f"{nine5 / tot_h * 100:.0f}% of hours on weekdays, 9 to 5"),
+        ("The Novelist", tag("novel", "Every prompt is a chapter. Some are a trilogy.",
+                             "Writes the spec, the context and the backstory. Every time."),
+         lvl(chars, 500, 3000), f"{int(chars):,} characters per prompt, on average"),
+        ("The Polite One", tag("polite", "Says please to the machine. Will be spared.",
+                               "Thanks the model. Holds the door for the Roomba."),
+         lvl(polite / p, .03, .15), f"{int(polite):,} pleases and thank-yous"),
+        ("The Tokenmaxxer", tag("tokens", "Measures productivity in tokens. Has never once looked at the bill.",
+                                "A one-person load test for the entire industry."),
+         lvl(tph, 30e6, 150e6), f"{tph / 1e6:,.0f}M tokens an hour"),
+        ("The Context Hoarder", tag("cache", "Pastes the whole repo. Every time. Just in case.",
+                                    "Never met a context window they couldn't fill."),
+         lin(cache, .93, .995), f"{cache * 100:.0f}% of tokens were re-reading context"),
+        ("The One-Word Prompter", tag("short", "“fix”. “again”. “no”. A poet of few words.",
+                                      "Communicates in grunts. Ships anyway."),
+         lin(short / p, .2, .5), f"{short / p * 100:.0f}% of prompts under 15 characters"),
+        ("The Middle Manager", tag("mgr", "Runs four agents at once and calls it a standup.",
+                                   "Hasn't written code in weeks. Has opinions on all of it."),
+         lin(crowded / max(hours, 1), .05, .3), f"{crowded:,.0f} hours with 3+ sessions going at once"),
+        ("The Broken Record", tag("broken", "Same error. Same prompt. Different result, hopefully.",
+                                  "“Try again” is a strategy if you say it enough."),
+         lvl(broken / p, .015, .08), f'said "still broken" or "try again" {int(broken):,} times'),
+        ("The 9-to-5er", tag("nine5", "Clocks in, ships, clocks out. Suspiciously healthy.",
+                             "Has hobbies. Has seen the sun. Deeply out of place here."),
+         lin(nine5 / tot_h, .5, .85), f"{nine5 / tot_h * 100:.0f}% of hours on weekdays, 9 to 5"),
+        ("The Weekend Warrior", tag("wknd", "Has a day job. This isn't it.",
+                                    "Saturday is for shipping. So is Sunday. So was the wedding."),
+         lin(wknd, .25, .45), f"{wknd * 100:.0f}% of your hours were on weekends"),
+        ("The Machine", tag("streak", "Hasn't missed a day. Hasn't seen the sun.",
+                            "Days off are a rumor they once heard."),
+         lvl(streak, 30, 200), f"{int(streak)} days in a row without a day off"),
+        ("The Terminal Case", tag("bash", "Every problem is a Bash problem if you believe.",
+                                  "Has an agent with fifty tools. Uses one."),
+         lin(bash, .55, .9), f"{bash * 100:.0f}% of tool calls were Bash"),
+        ("The Shouter", tag("caps", "ALL CAPS. ALL THE TIME. IT HELPS.",
+                            "Believes the model can hear tone. Types accordingly."),
+         lvl(caps / p, .002, .03), f"{int(caps):,} prompts in ALL CAPS"),
+        ("The Vibe Coder", tag("vibe", "Ships first. Reads the diff never.",
+                               "lgtm is a lifestyle. Tests are a vibe killer."),
+         lvl(yolo / p, .002, .02), f'said "ship it", "lgtm" or "yolo" {int(yolo):,} times'),
     ]
     if hours <= 0 and prompts <= 0:
         return [("The Intern", "Just got here. Hasn't broken anything yet.", ["no hours logged", "no prompts typed", "a clean record"])]
     ranked = sorted(cands, key=lambda c: (-c[2], c[0]))
     out = []
     for i, (name, tag, score, why) in enumerate(ranked):
-        reasons = [why] + [c[3] for c in ranked if c[0] != name and c[2] > .3][:4]
+        reasons = [why] + [c[3] for c in ranked if c[0] != name and c[2] > .2][:4]
         if top_tool and calls:
             reasons.append(f"favorite tool: {top_tool}")
         out.append((name, tag, reasons[:5]))
@@ -225,16 +272,26 @@ def schedule_html(s, size="portrait", demo=False, redact=False):
     phour = card.fmt_hour(pi[1])
     if peak <= 0:
         pday, phour = "none", ""
+    note = lambda key, *options: roast.pick(s, "sched:" + key, options)
     if total <= 0:
         note = "No shifts on record. HR is concerned, or jealous."
     elif weekend is not None and weekend / total > .3:
-        note = "Weekends are for rest. Noted for your file, not for you."
+        note = note("wknd", "Weekends are for rest. Noted for your file, not for you.",
+                    f"{weekend / total * 100:.0f}% of shifts on weekends. Overtime was not approved. Or paid.",
+                    f"{weekend:.0f} weekend hours. Your family has asked us to stop scheduling you.")
     elif midnight / total > .1:
-        note = "Please stop clocking in after midnight. The agents need sleep. (They don't.)"
+        note = note("night", "Please stop clocking in after midnight. The agents need sleep. (They don't.)",
+                    f"{midnight:.0f} hours clocked after midnight. Go to bed. This is a formal request.",
+                    "The night shift is not a real shift. We made it up. You're the only one on it.")
     elif pi[1] < 12:
-        note = "Early bird. The agents admire your enthusiasm. They also never sleep."
+        note = note("early", "Early bird. The agents admire your enthusiasm. They also never sleep.",
+                    f"Peak shift {pday} {phour}. Before coffee. We have concerns about the code.",
+                    "Morning person. Please keep it to yourself in the break room.")
     else:
-        note = "Consistent hours. Suspiciously consistent. We're watching."
+        note = note("ok", "Consistent hours. Suspiciously consistent. We're watching.",
+                    f"Peak shift {pday} {phour}. Please take lunch like a person.",
+                    "No notes. That's the note.",
+                    f"{pday} {phour} again. Block it on the calendar and stop pretending it's a surprise.")
     nine5 = sum(rows[d][h] for d in range(min(5, len(rows))) for h in range(9, 17)) if len(rows) == 7 else None
     stats_rows = [("Peak shift", f"{pday} {phour}".strip()), ("Busiest day", (s.get("busiest_weekday") or "—")),
                   ("After midnight", f"{midnight:.0f} h"),
@@ -326,7 +383,9 @@ def casefiles_html(s, size="portrait", demo=False, redact=False):
         p, h = projs[0]
         share = h / total * 100
         nt = (f"Subject was observed for {card.fmt_hours(h)} hours, {share:.0f}% of the year. "
-              f"{'No resolution in sight.' if h >= 100 else 'Case closed, allegedly.'}")
+              + (roast.pick(s, "case:open", ["No resolution in sight.", "The investigation continues. So does the scope.",
+                                         "Witnesses say it was “almost done” the whole time."]) if h >= 100 else
+                 roast.pick(s, "case:shut", ["Case closed, allegedly.", "Filed under: we'll come back to it.", "No further leads."])))
         ls = s.get("longest_session") or {}
         ex = []
         if size == "story":
@@ -363,7 +422,7 @@ def casefiles_html(s, size="portrait", demo=False, redact=False):
  {''.join(back)}
  <div class="fd fo" style="top:{open_top}px;z-index:20">{front}</div>
 </div>
-<div class="foot"><span>{e(SITE)}</span><span>PROPERTY OF YOU. DO NOT REMOVE.</span></div>"""
+<div class="foot"><span>{e(SITE)}</span><span>{e(roast.pick(s, "case:foot", ["PROPERTY OF YOU. DO NOT REMOVE.", "EVIDENCE. DO NOT REFACTOR.", "SEALED BY ORDER OF NOBODY."]))}</span></div>"""
     # story: start below the top ~140px, where story players put their own chrome
     css = f""".hdr{{position:absolute;left:70px;right:70px;top:{ {"square": 44, "portrait": 60, "story": 150}[size] }px;color:{PAPER}}}
 .ht{{font:900 {92 if size != 'square' else 74}px/1 {SANS};letter-spacing:-2px}}
@@ -409,17 +468,26 @@ def incident_html(s, size="portrait", demo=False, redact=False):
     try:
         day = dt.date.fromisoformat(ls.get("date") or "")
         when = day.strftime("%b %d %Y").upper()
-        wday = day.strftime("%A")
+        wday, weekend = day.strftime("%A"), day.weekday() >= 5
     except ValueError:
-        when, wday = "—", "a weekday"
+        when, wday, weekend = "—", "a weekday", False
     fs = {"square": 20, "portrait": 23, "story": 30}[size]
     box = lambda on, label: f'<span class="cb"><i>{"✕" if on else ""}</i>{e(label)}</span>'
     if hrs > 0:
         mins = int(round(hrs * 60))
-        story = (f"On {wday}, the employee sat down at {e(where)} and did not get up for {hrs:g} hours "
-                 f"({mins:,} minutes). {e(agent)} was present throughout and has agreed to testify. "
-                 f"{'No meals were observed. ' if hrs >= 6 else ''}"
-                 f"The employee was last heard saying “one more thing.”")
+        said = [w for w, c in s.get("slang") or [] if c and w in LAST_WORDS]
+        last = LAST_WORDS[said[0]] if said else "one more thing"  # the thing you say most
+        meal = "No meals were observed. " if hrs >= 6 else ""
+        story = roast.pick(s, "inc:story", [
+            f"On {wday}, the employee sat down at {e(where)} and did not get up for {hrs:g} hours "
+            f"({mins:,} minutes). {e(agent)} was present throughout and has agreed to testify. {meal}"
+            f"The employee was last heard saying “{last}.”",
+            f"At an unknown hour on {wday}, the employee opened {e(where)} “for a minute.” "
+            f"{mins:,} minutes later ({hrs:g} hours) they were still there. {meal}"
+            f"{e(agent)} did nothing to stop it. Last words on record: “{last}.”",
+            f"The employee entered {e(where)} on {wday} and was not seen for {hrs:g} hours ({mins:,} minutes). {meal}"
+            f"{e(agent)}, the only witness, reports hearing “{last}” at regular intervals.",
+        ])
         sev = "CRITICAL" if hrs >= 10 else "MAJOR" if hrs >= 5 else "MINOR"
     else:
         story = "No incidents on file. Either a model employee or very good at deleting logs."
@@ -427,12 +495,27 @@ def incident_html(s, size="portrait", demo=False, redact=False):
     caps = _n(s.get("caps_prompts"))
     no = _n((s.get("meme") or {}).get("total"))
     right = _n((s.get("agent_tics") or {}).get("absolutely_right"))
-    statement = (f"\u201cI said \u2018You\u2019re absolutely right\u2019 {int(right):,} times this year. I stand by most of them.\u201d"
-                 if right >= 3 else "\u201cI was just following instructions.\u201d") + f" \u2014 {e(agent)}"
+    tics = s.get("agent_tics") or {}
+    sorry, lets = _n(tics.get("apologies")), _n(tics.get("lets"))
+    said_it = []  # things the witness can honestly say, from its own record
+    if right >= 3:
+        said_it.append(f"I said ‘You’re absolutely right’ {int(right):,} times this year. I stand by most of them.")
+    if sorry >= 5:
+        said_it.append(f"I apologized {int(sorry):,} times this year. I would like that on the record.")
+    if lets >= 100:
+        said_it.append(f"I said ‘let me’ {int(lets):,} times. Nobody stopped me. That feels relevant.")
+    statement = "“" + roast.pick(s, "inc:witness", said_it or [
+        "I was just following instructions.", "I asked if they wanted to continue. They always wanted to continue.",
+        "I don’t have a sense of time. Apparently neither do they."]) + f"” — {e(agent)}"
+    slang = dict(s.get("slang") or [])
+    par = _n((s.get("parallel") or {}).get("max"))
+    root = roast.pick(s, "inc:root", (["the word “just”"] if _n(slang.get("just")) >= 25 else [])
+                      + ([f"{int(par)} tabs"] if par >= 4 else []) + ["you", "you, again", "optimism"])
+    action = roast.pick(s, "inc:action", ["none planned", "a walk (declined)", "hydration, pending", "more agents"])
     form_no = f"IR-{(int(hrs * 10) * 37 + 1013) % 10000:04d}"
     show_extra = size != "square"
     extra = f"""<div class="row2"><div class="fld"><span>PRIOR OFFENSES</span><b>{int(no):,} "no"s, {int(caps):,} in ALL CAPS</b></div>
-   <div class="fld"><span>CORRECTIVE ACTION</span><b>none planned</b></div></div>""" if show_extra else ""
+   <div class="fld"><span>CORRECTIVE ACTION</span><b>{e(action)}</b></div></div>""" if show_extra else ""
     body = f"""{_demo(demo)}
 {_sheet(W, H, 60, .6, f'''
  <div class="top"><span>FORM {form_no}</span><span>WORKPLACE SAFETY · CODING AGENTS DIV.</span></div>
@@ -448,13 +531,13 @@ def incident_html(s, size="portrait", demo=False, redact=False):
  <div class="sec">INJURIES</div>
  <div class="boxes">{box(False, "none")}{box(hrs > 0, "posture")}{box(hrs >= 6, "wrists")}{box(hrs >= 10, "sense of time")}</div>
  <div class="sec">CONTRIBUTING FACTORS</div>
- <div class="boxes">{box(hrs > 0, "coffee consumed")}{box(False, "grass touched")}{box(hrs >= 3, "“just one more”")}</div>
+ <div class="boxes">{box(hrs > 0, "coffee consumed")}{box(False, "grass touched")}{box(hrs >= 3, "“just one more”")}{box(weekend, "it was a weekend")}{box(par >= 4, "too many tabs")}</div>
  <div class="sec">DESCRIPTION OF INCIDENT</div>
  <div class="story">{story}</div>
  {extra}
  <div class="sec">WITNESS STATEMENT</div>
  <div class="ws">{statement}</div>
- <div class="rc"><span>ROOT CAUSE</span><b>you</b></div>
+ <div class="rc"><span>ROOT CAUSE</span><b>{e(root)}</b></div>
  <div class="sig"><div><div class="scr">~ R. Agent</div><span>WITNESS SIGNATURE</span></div><div><div class="scr"></div><span>EMPLOYEE SIGNATURE</span></div></div>
  <div class="ft"><span>{e(SITE)}</span><span>FILE WITHIN 24H. WE KNOW YOU WON'T.</span></div>
  {stamp("filed", W - 2 * 60 - fs * 12, fs * 4.2, -10, fs * 1.9)}''', PAPER, 4, f"padding:{fs * 2.2:.0f}px {fs * 2.2:.0f}px {fs * 1.4:.0f}px;display:flex;flex-direction:column;font-size:{fs}px")}"""

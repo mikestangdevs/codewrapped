@@ -1,7 +1,7 @@
 """codewrapped: more paperwork. a parking citation, an employee-of-the-year certificate,
 buzzword bingo, and an invoice from your agents. same desk, same ink, new forms."""
 import math, random, zlib
-from . import card, stats
+from . import card, roast, stats
 from .card import e, fmt_big, fmt_hours, fmt_hour, page, period, stamp
 from .card import DESK, PAPER, CARDSTOCK, INK, INK2, RULE, STAMP, SANS, SITE
 
@@ -42,28 +42,54 @@ def citation_html(s, size="portrait", demo=False, redact=False):
     late, bh = _late_share(s), s.get("busiest_hour")
     you_buzz = (s.get("buzz") or {}).get("you") or []
     ls = s.get("longest_session") or {}
-    v = []  # (code, offense, detail, fine)
+    xs = {r["key"]: r["x"] for r in roast.ranked(s, redact)}  # how extreme you are, per offense
+    fine = lambda key, options: roast.pick(s, "fine:" + key, options)
+    par = _n((s.get("parallel") or {}).get("max"))
+    streak, short = _n(s.get("longest_streak_days")), _n(s.get("short_prompts"))
+    tools, calls = dict(s.get("top_tools") or []), _n(s.get("tool_calls"))
+    v = []  # (severity, code, offense, detail, fine): the worst offenses make the ticket
     if no:
         top = ", ".join(f'"{w}" ×{c:,}' for w, c in words[:3])
-        v.append(("§418", "Excessive negation", f"Told it “no” {no:,} times: {top}.", "1 lecture / no"))
+        v.append((max(xs.get("no", 0), xs.get("no_right", 0)) + .3, "§418", "Excessive negation", f"Told it “no” {no:,} times: {top}.",
+                  fine("no", ["1 lecture / no", f"{max(1, round(no / 50)):,} apologies", "1 open mind"])))
     if caps:
-        v.append(("§202", "Shouting in a quiet zone", f"{caps:,} prompt{'s' if caps != 1 else ''} in ALL CAPS.", "volume warning"))
+        v.append((xs.get("caps", 0), "§202", "Shouting in a quiet zone", f"{caps:,} prompt{'s' if caps != 1 else ''} in ALL CAPS.",
+                  fine("caps", ["volume warning", "mandatory decaf", f"{caps:,} indoor voices"])))
     if late >= .05:
-        v.append(("§911", "Operating after hours", f"{late * 100:.0f}% of your hours after 10pm.", "8 hrs sleep"))
+        v.append((xs.get("late", 0) + late, "§911", "Operating after hours", f"{late * 100:.0f}% of your hours after 10pm.",
+                  fine("late", ["8 hrs sleep", "1 bedtime", "curfew, 10pm"])))
     elif bh is not None:
-        v.append(("§911", "Prompting on company time", f"Peak hour {fmt_hour(bh)}. Your manager can see this.", "1 standup"))
+        v.append((.1, "§911", "Prompting on company time", f"Peak hour {fmt_hour(bh)}. Your manager can see this.",
+                  fine("day", ["1 standup", "timesheet audit", "1 awkward 1:1"])))
     if you_buzz:
         w, c = you_buzz[0]
-        v.append(("§10X", "Buzzword loitering", f'Typed "{w}" {c:,} time{"s" if c != 1 else ""}.', "1 LinkedIn post"))
+        v.append((xs.get("you_buzz", 0) + .1, "§10X", "Buzzword loitering", f'Typed "{w}" {c:,} time{"s" if c != 1 else ""}.',
+                  fine("buzz", ["1 LinkedIn post", "keynote ban", f"{c:,} cringe pts"])))
     if _n(ls.get("hours")) >= 6:
-        v.append(("§500", "Overnight parking", f"{ls['hours']:g} h in one sitting.", "touch grass ×1"))
+        v.append((xs.get("sitting", 0) + .1, "§500", "Overnight parking", f"{ls['hours']:g} h in one sitting.",
+                  fine("sit", ["touch grass ×1", "1 standing desk", f"{ls['hours']:.0f} h stretching"])))
+    if par >= 4:
+        v.append((xs.get("parallel", 0) + .1, "§404", "Double parking", f"{par} sessions running at once.",
+                  fine("par", [f"{par} parking spots", "1 tab at a time", "1 org chart"])))
+    if streak >= 14:
+        v.append((xs.get("streak", 0), "§365", "No day of rest", f"{streak} days in a row.",
+                  fine("streak", ["1 sunday", "1 day off, any", "PTO, mandatory"])))
+    if prompts >= 50 and short / prompts >= .2:
+        v.append((xs.get("short", 0) + .1, "§015", "Insufficient signage", f"{short / prompts * 100:.0f}% of prompts under 15 characters.",
+                  fine("short", ["1 full sentence", "1 actual spec", "use your words"])))
+    if calls and tools.get("Bash", 0) / calls > .5:
+        v.append((xs.get("bash", 0), "§127", "Reckless shell usage", f"{tools['Bash'] / calls * 100:.0f}% of tool calls were Bash.",
+                  fine("bash", ["1 man page", "sudo revoked", "rm -rf probation"])))
     if prompts >= 50 and polite / prompts < .01:
-        v.append(("§101", "Failure to say please", f"{polite:,} please{'s' if polite != 1 else ''} in {prompts:,} prompts.", "noted by AI"))
+        v.append((xs.get("rude", 0) * .8 + .2, "§101", "Failure to say please", f"{polite:,} please{'s' if polite != 1 else ''} in {prompts:,} prompts.",
+                  fine("rude", ["noted by AI", "1 thank-you card", "manners class"])))
     elif polite:
-        v.append(("§102", "Excessive politeness", f"{polite:,} pleases and thank-yous.", "warning only"))
+        v.append((xs.get("polite", 0), "§102", "Excessive politeness", f"{polite:,} pleases and thank-yous.",
+                  fine("polite", ["warning only", "fine waived", "1 gold star"])))
+    v.sort(key=lambda r: -r[0])
+    v = [r[1:] for r in v[:{"square": 3, "portrait": 5, "story": 6}[size]]]
     if not v:
         v.append(("§000", "No violations found", "Clean record. Deeply suspicious.", "audit pending"))
-    v = v[:{"square": 3, "portrait": 5, "story": 6}[size]]
     ag = _top_agent(s)
     models = s.get("models") or []
     vehicle = ag[0]["name"] if ag else "unregistered"
@@ -89,9 +115,9 @@ def citation_html(s, size="portrait", demo=False, redact=False):
  {rows}
  <div class="sig"><div><span class="scr">your agent</span><div class="ln">ISSUING OFFICER</div></div>
   <div style="position:relative"><span class="scr" style="opacity:.0">x</span><div class="ln">VIOLATOR (YOU)</div>
-   {stamp("pay up", fs * 2.5, -fs * 1.6, -9, fs * 1.4)}</div></div>
+   {stamp(roast.pick(s, "cite:stamp", ["pay up", "guilty", "past due"]), fs * 2.5, -fs * 1.6, -9, fs * 1.4)}</div></div>
  <div class="perf">{holes}</div>
- <div class="stub"><div><b>PAY ONLINE</b> at {e(SITE)}<br>or appear in court: next standup, 9:00 AM</div>
+ <div class="stub"><div><b>PAY ONLINE</b> at {e(SITE)}<br>or appear in court: {e(roast.pick(s, 'cite:court', ['next standup, 9:00 AM', 'sprint retro, bring snacks', 'your next 1:1, no laptop']))}</div>
   <div class="bars">{''.join(f'<i style="width:{w}px"></i>' for w in [3,1,2,1,4,1,1,3,2,1,3,1,2,4,1,2,1,3,1,1,2,3,1,2])}</div></div>
 </div></div>"""
     css = f""".tk{{background:#f6dcd6;font-size:{fs}px;line-height:1.3;padding:0 0 {fs * 1.2:.0f}px}}
@@ -179,9 +205,20 @@ def certificate_html(s, size="portrait", demo=False, redact=False):
         if _n(a.get("tokens")):
             facts.append(f"{fmt_big(a['tokens'])} tokens")
         lets = _n(tics.get("lets"))
-        why = (f"and for saying “let me” {lets:,} times without once waiting for permission." if lets >= 10 else
-               "and for never once asking for a raise.")
-        runner = (f"Honorable mention: {ag[1]['name']} ({fmt_hours(_n(ag[1]['hours']))} h). Try harder next year."
+        msgs = _n(s.get("assistant_messages")) or _n(s.get("tool_calls")) or 1
+        right, sorry, perfect = _n(tics.get("absolutely_right")), _n(tics.get("apologies")), _n(tics.get("perfect"))
+        # cited for its strongest habit, whichever that is for your agents
+        habits = [(roast.lvl(lets / msgs, 2e-3, 2e-2), lets >= 10, f"and for saying “let me” {lets:,} times without once waiting for permission."),
+                  (roast.lvl(right / msgs, 1e-4, 2e-3), right >= 3, f"and for telling you “You're absolutely right” {right:,} times, even when you weren't."),
+                  (roast.lvl(sorry / msgs, 5e-5, 1e-3), sorry >= 5, f"and for apologizing {sorry:,} times, sincerely, every time."),
+                  (roast.lvl(perfect / msgs, 3e-4, 3e-3), perfect >= 10, f"and for opening with “Perfect!” {perfect:,} times, undeterred by results.")]
+        habits = sorted((h for h in habits if h[1]), key=lambda h: -h[0])
+        why = habits[0][2] if habits else roast.pick(s, "cert:why", [
+            "and for never once asking for a raise.", "and for never once calling in sick.",
+            "and for attending every meeting it was spawned into."])
+        runner = (f"Honorable mention: {ag[1]['name']} ({fmt_hours(_n(ag[1]['hours']))} h). "
+                  + roast.pick(s, "cert:runner", ["Try harder next year.", "So close. Not really.", "Thank you for applying.",
+                                                  "There is no prize for second."])
                   if len(ag) > 1 else "Honorable mention: nobody. It was a one-agent office.")
     else:
         name, facts, why, runner = "Vacant", ["0 hours"], "the position remains open. Apply within.", "Honorable mention: your keyboard."
@@ -331,17 +368,43 @@ def invoice_html(s, size="portrait", demo=False, redact=False):
     tics = s.get("agent_tics") or {}
     no = _n((s.get("meme") or {}).get("total"))
     cr = _n(tk.get("cache_read"))
+    amt = lambda key, options: roast.pick(s, "inv:" + key, options)
+    tools, calls = s.get("top_tools") or [], _n(s.get("tool_calls"))
+    prompts, polite = _n(s.get("human_prompts")), _n(s.get("polite"))
+    top_tool = tools[0][0] if tools else ""
+    mostly = ("mostly ls" if top_tool == "Bash" and calls and tools[0][1] / calls > .4 else
+              f"mostly {top_tool}" if top_tool else "none of them billable")
+    # the thing you say most, quoted back at you
+    slang = [(w, c) for w, c in s.get("slang") or [] if c and w not in ("just", "actually")]
+    said = f"incl. “{slang[0][0]}” ×{slang[0][1]:,}" if slang else "all of them urgent"
+    worst = ((s.get("meme") or {}).get("by_word") or [["no", 0]])[0][0]
+    you_buzz = (s.get("buzz") or {}).get("you") or []
     items = [  # description, detail, qty, unit, amount
-        ("Fresh input tokens", "things you actually said", _n(tk.get("input")), "tok", "1 coffee"),
-        ("Output tokens", "words it said back", _n(tk.get("output")), "tok", "∞ patience"),
-        ("Re-reading the same context", f"{cr / tot * 100:.0f}% of everything" if tot else "", cr, "tok", "1 dignity"),
-        ("Cache writes", "remembering, briefly", _n(tk.get("cache_write")), "tok", "TBD"),
-        ("Tool calls", "mostly ls", _n(s.get("tool_calls")), "call", "0 sleep"),
-        ("Prompts handled", "incl. “make it pop”", _n(s.get("human_prompts")), "ea", "—"),
-        ("Emotional labor", "being told “no”", no, "×", "1 therapist"),
-        ("Apologies issued", "sincere-ish", _n(tics.get("apologies")), "×", "non-refundable"),
-        ("“You’re absolutely right”", "complimentary", _n(tics.get("absolutely_right")), "×", "on the house"),
+        ("Fresh input tokens", "things you actually said", _n(tk.get("input")), "tok", amt("in", ["1 coffee", "1 lunch", "2 espressos"])),
+        ("Output tokens", "words it said back", _n(tk.get("output")), "tok", amt("out", ["∞ patience", "1 listening ear", "your attention"])),
+        ("Re-reading the same context", f"{cr / tot * 100:.0f}% of everything" if tot else "", cr, "tok", amt("cr", ["1 dignity", "1 memory", "déjà vu"])),
+        ("Cache writes", "remembering, briefly", _n(tk.get("cache_write")), "tok", amt("cw", ["TBD", "pending", "see attached"])),
+        ("Tool calls", mostly, calls, "call", amt("tool", ["0 sleep", "1 keyboard", "wear and tear"])),
+        ("Prompts handled", said, prompts, "ea", amt("pr", ["—", "at cost", "hazard pay"])),
+        ("Emotional labor", f"being told “{worst}”", no, "×", amt("no", ["1 therapist", "2 sick days", "1 support group"])),
+        ("Apologies issued", "sincere-ish", _n(tics.get("apologies")), "×", amt("sorry", ["non-refundable", "no charge", "bulk rate"])),
+        ("“You’re absolutely right”", "complimentary", _n(tics.get("absolutely_right")), "×", amt("right", ["on the house", "gratis", "our pleasure"])),
     ]
+    # what you owe is whatever you were shortest on
+    owed = []
+    if prompts >= 50 and polite / prompts < .01:
+        owed.append("one (1) thank-you")
+    if _late_share(s) >= .25:
+        owed.append("8 hours of sleep")
+    if prompts >= 50 and no / prompts >= .06:
+        owed.append("an apology")
+    if _n(s.get("longest_streak_days")) >= 30:
+        owed.append("one day off")
+    due = amt("due", owed or ["your dignity", "your weekends", "a raise for us"])
+    if you_buzz:
+        tax = (f"“{you_buzz[0][0]}” surcharge", f"×{you_buzz[0][1]:,}")
+    else:
+        tax = amt("tax", [("Vibes tax (10x)", "10× whatever that was"), ("Convenience fee", "not convenient"), ("Rush fee", "it was all urgent")])
     keep = {"square": 5, "portrait": 8, "story": 9}[size]
     items = [it for it in items if it[2] or it[0] in ("Output tokens", "Fresh input tokens")][:keep]
     rows = "".join(
@@ -357,20 +420,20 @@ def invoice_html(s, size="portrait", demo=False, redact=False):
  <div class="lh"><div class="logo"><div class="mk">A&amp;A</div><div><div class="firm">Agents &amp; Associates LLP</div>
   <div class="addr">1 Context Window, Suite 200K · The Cloud</div></div></div>
   <div class="it"><div class="big">INVOICE</div><div class="m">{e(inv)}<br>{e(period(s))}</div></div></div>
- <div class="bill"><div><span>BILL TO</span><b>you</b><i>the one typing “no”</i></div>
+ <div class="bill"><div><span>BILL TO</span><b>you</b><i>the one typing “{e(worst)}”</i></div>
   <div><span>SERVICES BY</span><b>{e(staff)}</b></div>
-  <div><span>DUE</span><b>next context window</b></div></div>
+  <div><span>DUE</span><b>{e(amt("when", ["next context window", "before compaction", "upon receipt"]))}</b></div></div>
  <table><thead><tr><th>DESCRIPTION</th><th class="q">QTY</th><th class="u">UNIT</th><th class="a">AMOUNT</th></tr></thead>
  <tbody>{rows}</tbody></table>
  <div class="sum">
   <div class="r"><span>Subtotal</span><span>{fmt_big(tot)} tokens</span></div>
-  <div class="r"><span>Vibes tax (10x)</span><span>10× whatever that was</span></div>
-  <div class="r due"><span>TOTAL DUE</span><span>your dignity</span></div>
+  <div class="r"><span>{e(tax[0])}</span><span>{e(tax[1])}</span></div>
+  <div class="r due"><span>TOTAL DUE</span><span>{e(due)}</span></div>
  </div>
  <div class="terms">Terms: net 30 days or next context window, whichever compacts first. Make checks payable to: the cloud.
   Late fees accrue in “let me” ({_n(tics.get('lets')):,} so far).</div>
  <div class="ft"><span>{e(SITE)}</span><span>THANK YOU FOR YOUR BUSINESS (WE HAD NO CHOICE)</span></div>
- {stamp("overdue", fs * 1.6, ph - fs * (9.5 if size == "story" else 11.5), -12, fs * 1.8)}
+ {stamp(amt("stamp", ["overdue", "past due", "final notice"]), fs * 1.6, ph - fs * (9.5 if size == "story" else 11.5), -12, fs * 1.8)}
 </div></div>"""
     css = f""".iv{{font-size:{fs}px;line-height:1.3;padding:{fs * 1.8:.0f}px {fs * 1.8:.0f}px {fs * 1.1:.0f}px;display:flex;flex-direction:column}}
 .lh{{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:{fs * .9:.0f}px;border-bottom:3px solid {INK}}}
