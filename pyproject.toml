@@ -22,6 +22,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://codewrapped.ai"
 Source = "https://github.com/mikestangdevs/codewrapped"
+Changelog = "https://github.com/mikestangdevs/codewrapped/blob/main/CHANGELOG.md"
 
 [project.scripts]
 codewrapped = "codewrapped.cli:main"

@@ -4,7 +4,7 @@
 
 **spotify wrapped for your coding agents.**
 
-one command reads the local history of every coding agent on your machine and hands you the paperwork: a receipt for your year, a parking ticket for telling it "no" too many times, buzzword bingo, a developer-personality name badge, and a performance review that roasts you (and them). it opens as a story in your browser, with PNGs ready to post.
+one command reads the local history of every coding agent on your machine and hands you the paperwork: a receipt for your year, a parking ticket for telling it "no" too many times, buzzword bingo, a developer-personality name badge, a formal complaint your agents filed against you, and a performance review that roasts you (and them). the roasts are ranked by what is most extreme about you, so your paperwork is not the next person's. it opens as a story in your browser, with PNGs ready to post.
 
 reads **claude code, codex, cursor, gemini cli, antigravity, opencode, hermes and grok**. runs on macOS, Linux and Windows. nothing leaves your machine unless you post it.
 
@@ -54,7 +54,7 @@ fourteen forms, each in all three sizes:
 | card | what it is |
 | --- | --- |
 | `receipt` | your year itemized: hours per agent, tokens, tool calls, a barcode of your days |
-| `badge` | "HELLO my name is": your developer personality (the night shift, the micromanager, the tokenmaxxer, the middle manager, ...) |
+| `badge` | "HELLO my name is": your developer personality (the night shift, the micromanager, the cowboy, the founder, the backseat driver, the middle manager, ...) |
 | `leaderboard` | employee rankings on the break-room board: your agents ranked by hours |
 | `timecard` | punch time card: hours per agent per week, overtime circled |
 | `schedule` | weekly shift schedule: when you actually work, weekday × hour |
@@ -82,7 +82,7 @@ fourteen forms, each in all three sizes:
 - **how it talks to you**: counts of the agent's house phrases in its replies: "I see the issue", "this should work now", "production-ready", "comprehensive", "successfully", "all tests pass", "Great question", placeholders, summaries, celebration emoji. the list is `TICS` in `codewrapped/stats.py`.
 - **dated facts**: your latest prompt of the night (before 5am), the day you sent the most prompts, prompts sent on a few holidays, and the length of your longest prompt. times and counts only.
 - **parallel sessions**: the most sessions you had going at once, and the hours with three or more.
-- **titles**: the -maxxing titles your numbers earn (tokenmaxxing, claudemaxxing, parallelmaxxing, cachemaxxing, nightmaxxing, ...), from `titles()` in `codewrapped/roast.py`.
+- **titles**: the -maxxing titles your numbers earn (tokenmaxxing, parallelmaxxing, marathonmaxxing, ragemaxxing, foundermaxxing, nightmaxxing, ...), from `titles()` in `codewrapped/roast.py`.
 - **personality**: whichever of two dozen traits you overdo most, each scored by how far past normal you are (`codewrapped/forms_b.py`).
 - **the roast**: rule-picked lines over the same numbers (`codewrapped/roast.py`), ranked by how extreme you are on each, in a phrasing seeded from your own history, so two people rarely get the same paperwork. plus the agent's verbal tics ("you're absolutely right", apologies, "let me").
 
@@ -109,12 +109,15 @@ logs are read in parallel, and each file's summary is cached in `~/.cache/codewr
 
 the cache is also an archive. agents prune their own history (claude code deletes transcripts after about 30 days by default), so once codewrapped has read a file, it keeps counting after the file is gone. run it now and then and your wrap only grows. the cache holds counts and timestamps, never message text. delete the folder to forget it.
 
+when a release starts counting something new (0.2.7 did), the first run after upgrading re-reads every log still on disk. files that are already gone keep their old counts, without the new ones.
+
 ## privacy
 
 - reads local files only, read-only. the cli makes no network calls and has no telemetry.
 - no message text survives the read: prompts and replies are reduced to counts on the spot.
 - posting from your wrap page copies the card to your clipboard (or opens the system share sheet on phones and safari); you paste it into the post. nothing is uploaded.
-- project folder names appear on the case files, incident report, parking ticket and performance review. `--redact-projects` keeps them off.
+- project folder names appear on the case files, incident report and parking ticket, and can appear in a roast line on the review, the complaint or the receipt. `--redact-projects` keeps them off.
+- swearing and insults are kept as two totals. which words, and what they were about, are not kept.
 
 ## development
 
@@ -138,7 +141,11 @@ ci runs the tests on macOS, Linux and Windows with python 3.9 and 3.13.
 
 **adding an agent**: write a reader in `sources.py` that calls `c.activity`, `c.response`, `c.tool`, `c.prompt` and `c.said` (see the existing ones), register it in `SOURCES` (or `UNITS` if its history is many files worth caching one by one), and add a fake history for it to `tests/test_smoke.py`.
 
+**adding a roast**: one `add(...)` (or `say(...)` for a phrase count) in `ranked()` in `roast.py`: a key, who it is about, how good the joke is (0 to 100), how extreme the person is (0 to 1, from `lvl` or `lin`), the headline number, and three phrasings. if it needs a new count, add the phrase to `SLANG` or `TICS` in `stats.py` and bump `CACHE_VERSION`.
+
 **adding a card**: a function `(stats, size, demo, redact) -> html` in a forms module, listed in that module's `CARDS` and in `view.CARD_META`.
+
+changes per release are in [CHANGELOG.md](CHANGELOG.md).
 
 ## credits
 
