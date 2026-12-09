@@ -49,7 +49,7 @@ PNGs need a chromium-family browser (chrome, chromium, edge or brave, or one ins
 
 ## the paperwork
 
-thirteen forms, each in all three sizes:
+fourteen forms, each in all three sizes:
 
 | card | what it is |
 | --- | --- |
@@ -65,6 +65,7 @@ thirteen forms, each in all three sizes:
 | `invoice` | from agents & associates llp. total due: your dignity |
 | `casefiles` | your top projects as manila case folders |
 | `incident` | incident report for your longest session. root cause: you |
+| `complaint` | the grievance your agents filed against you. status: denied, by you |
 | `review` | performance review: findings about you, then about your agents |
 
 ## how it counts
@@ -77,9 +78,12 @@ thirteen forms, each in all three sizes:
 - **the "no" counter**: whole-word `no`, `nope`, `stop`, `wtf`, `wrong`, `ugh`, `bruh` in prompts you typed (not tool output, slash commands or injected context), in prompts up to 280 characters. longer ones are usually pasted logs.
 - **buzzwords**: about 25 terms from [buzzcheck](https://github.com/mikestangdevs/lab/tree/main/experiments/2026-12-07-buzzcheck) (agentic, harness, 10x, seamless, ...), in your prompts and in what the agents wrote back.
 - **slang**: "lgtm", "ship it", "bro", "just", "still broken", "same error", "try again", prompts that are only "continue", and a few more, counted the same way as the "no"s. prompts under 15 characters are counted too.
+- **how you talk to it**: counts of about 25 more phrases in the same short prompts: "don't", "I told you", "why did you", "think harder", "revert", "prod", "push to main", "MVP", "quick", "for now", "scale", launch/MRR words, swearing and insults (as two totals, never the words), and whether you ever mention tests. the list is `SLANG` in `codewrapped/stats.py`.
+- **how it talks to you**: counts of the agent's house phrases in its replies: "I see the issue", "this should work now", "production-ready", "comprehensive", "successfully", "all tests pass", "Great question", placeholders, summaries, celebration emoji. the list is `TICS` in `codewrapped/stats.py`.
+- **dated facts**: your latest prompt of the night (before 5am), the day you sent the most prompts, prompts sent on a few holidays, and the length of your longest prompt. times and counts only.
 - **parallel sessions**: the most sessions you had going at once, and the hours with three or more.
 - **titles**: the -maxxing titles your numbers earn (tokenmaxxing, claudemaxxing, parallelmaxxing, cachemaxxing, nightmaxxing, ...), from `titles()` in `codewrapped/roast.py`.
-- **personality**: whichever of twenty traits you overdo most, each scored by how far past normal you are (`codewrapped/forms_b.py`).
+- **personality**: whichever of two dozen traits you overdo most, each scored by how far past normal you are (`codewrapped/forms_b.py`).
 - **the roast**: rule-picked lines over the same numbers (`codewrapped/roast.py`), ranked by how extreme you are on each, in a phrasing seeded from your own history, so two people rarely get the same paperwork. plus the agent's verbal tics ("you're absolutely right", apologies, "let me").
 
 ## where it looks

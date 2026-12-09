@@ -22,7 +22,7 @@ for _mod in ("forms_a", "forms_b", "forms_c"):
         pass
 # story order: who you are, what you spent, when, who did it, then the paperwork piles up
 ORDER = ["receipt", "badge", "leaderboard", "timecard", "schedule", "certificate", "models", "bingo",
-         "citation", "invoice", "casefiles", "incident", "review"]
+         "citation", "invoice", "casefiles", "incident", "complaint", "review"]
 CARDS = {k: CARDS[k] for k in ORDER if k in CARDS} | {k: v for k, v in CARDS.items() if k not in ORDER}
 DEFAULT_PNGS = "all"  # every card slide in the story can then be saved
 # title and one-line caption for each card, shown by the wrap page and the site
@@ -39,6 +39,7 @@ CARD_META = {
     "invoice": ("The invoice", "Agents & Associates LLP would like a word"),
     "casefiles": ("The case files", "your projects, in manila folders"),
     "incident": ("The incident report", "your longest session, documented"),
+    "complaint": ("The complaint", "your agents filed a grievance. against you."),
     "review": ("The performance review", "findings: you. findings: them."),
 }
 STORY_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "story.js")

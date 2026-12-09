@@ -51,10 +51,10 @@ def citation_html(s, size="portrait", demo=False, redact=False):
     if no:
         top = ", ".join(f'"{w}" ×{c:,}' for w, c in words[:3])
         v.append((max(xs.get("no", 0), xs.get("no_right", 0)) + .3, "§418", "Excessive negation", f"Told it “no” {no:,} times: {top}.",
-                  fine("no", ["1 lecture / no", f"{max(1, round(no / 50)):,} apologies", "1 open mind"])))
+                  fine("no", ["1 lecture / no", f"{max(2, round(no / 50)):,} apologies", "1 open mind"])))
     if caps:
         v.append((xs.get("caps", 0), "§202", "Shouting in a quiet zone", f"{caps:,} prompt{'s' if caps != 1 else ''} in ALL CAPS.",
-                  fine("caps", ["volume warning", "mandatory decaf", f"{caps:,} indoor voices"])))
+                  fine("caps", ["volume warning", "mandatory decaf", f"{max(2, caps):,} indoor voices"])))
     if late >= .05:
         v.append((xs.get("late", 0) + late, "§911", "Operating after hours", f"{late * 100:.0f}% of your hours after 10pm.",
                   fine("late", ["8 hrs sleep", "1 bedtime", "curfew, 10pm"])))
@@ -64,7 +64,7 @@ def citation_html(s, size="portrait", demo=False, redact=False):
     if you_buzz:
         w, c = you_buzz[0]
         v.append((xs.get("you_buzz", 0) + .1, "§10X", "Buzzword loitering", f'Typed "{w}" {c:,} time{"s" if c != 1 else ""}.',
-                  fine("buzz", ["1 LinkedIn post", "keynote ban", f"{c:,} cringe pts"])))
+                  fine("buzz", ["1 LinkedIn post", "keynote ban", f"{max(2, c):,} cringe pts"])))
     if _n(ls.get("hours")) >= 6:
         v.append((xs.get("sitting", 0) + .1, "§500", "Overnight parking", f"{ls['hours']:g} h in one sitting.",
                   fine("sit", ["touch grass ×1", "1 standing desk", f"{ls['hours']:.0f} h stretching"])))
@@ -86,6 +86,26 @@ def citation_html(s, size="portrait", demo=False, redact=False):
     elif polite:
         v.append((xs.get("polite", 0), "§102", "Excessive politeness", f"{polite:,} pleases and thank-yous.",
                   fine("polite", ["warning only", "fine waived", "1 gold star"])))
+    slang = dict(s.get("slang") or [])
+    rage = _n(slang.get("swears")) + _n(slang.get("insults"))
+    if rage >= 5:
+        v.append((max(xs.get("swears", 0), xs.get("insults", 0)) + .15, "§666", "Verbal abuse of a language model",
+                  f"{rage:,} swears and insults, on the record.", fine("rage", ["1 apology", "anger mgmt ×1", "swear jar, full"])))
+    if _n(slang.get("push to main")) >= 3:
+        v.append((xs.get("pushmain", 0) + .15, "§001", "Failure to yield to code review",
+                  f"Said “push to main” {slang['push to main']:,} times.", fine("main", ["1 pull request", "1 reviewer, any", "branch, mandatory"])))
+    if _n(slang.get("dont")) >= 20:
+        v.append((xs.get("dont", 0) + .05, "§403", "Obstructing an agent", f"{slang['dont']:,} “don't”s and “never”s.",
+                  fine("dont", ["1 yes", "let it cook ×1", "1 positive spec"])))
+    hol = s.get("holidays") or []
+    if hol and hol[0][1] >= 5:
+        v.append((xs.get("holiday", 0) + .15, "§1225", "Operating on a public holiday", f"{hol[0][1]:,} prompts on {hol[0][0]}.",
+                  fine("hol", ["1 family dinner", "1 day off", "holiday pay, owed"])))
+    lp = s.get("latest_prompt") or {}
+    if lp.get("time") and lp["time"] >= "01:00":
+        hh, mm = lp["time"].split(":")
+        v.append((xs.get("deepnight", 0), "§3AM", "Curfew violation", f"Caught prompting at {int(hh)}:{mm}am.",
+                  fine("curfew", ["lights out", "1 alarm clock", "melatonin ×1"])))
     v.sort(key=lambda r: -r[0])
     v = [r[1:] for r in v[:{"square": 3, "portrait": 5, "story": 6}[size]]]
     if not v:
@@ -375,7 +395,11 @@ def invoice_html(s, size="portrait", demo=False, redact=False):
     mostly = ("mostly ls" if top_tool == "Bash" and calls and tools[0][1] / calls > .4 else
               f"mostly {top_tool}" if top_tool else "none of them billable")
     # the thing you say most, quoted back at you
-    slang = [(w, c) for w, c in s.get("slang") or [] if c and w not in ("just", "actually")]
+    quotable = {"dont": "don't", "i said": "like I said", "why did you": "why did you", "fix it": "fix it", "keep going": "keep going",
+                "for now": "for now", "push to main": "push to main", "try again": "try again", "ship it": "ship it", "bro": "bro",
+                "still broken": "still broken", "make it pop": "make it pop", "lgtm": "lgtm", "think harder": "think harder",
+                "revert": "revert", "you decide": "you decide", "same error": "same error", "one-shot": "one-shot it"}
+    slang = [(quotable[w], c) for w, c in s.get("slang") or [] if c and w in quotable]
     said = f"incl. “{slang[0][0]}” ×{slang[0][1]:,}" if slang else "all of them urgent"
     worst = ((s.get("meme") or {}).get("by_word") or [["no", 0]])[0][0]
     you_buzz = (s.get("buzz") or {}).get("you") or []
@@ -386,7 +410,7 @@ def invoice_html(s, size="portrait", demo=False, redact=False):
         ("Cache writes", "remembering, briefly", _n(tk.get("cache_write")), "tok", amt("cw", ["TBD", "pending", "see attached"])),
         ("Tool calls", mostly, calls, "call", amt("tool", ["0 sleep", "1 keyboard", "wear and tear"])),
         ("Prompts handled", said, prompts, "ea", amt("pr", ["—", "at cost", "hazard pay"])),
-        ("Emotional labor", f"being told “{worst}”", no, "×", amt("no", ["1 therapist", "2 sick days", "1 support group"])),
+        ("Emotional labor", f"“{worst}” and worse", no, "×", amt("no", ["1 therapist", "2 sick days", "1 support group"])),
         ("Apologies issued", "sincere-ish", _n(tics.get("apologies")), "×", amt("sorry", ["non-refundable", "no charge", "bulk rate"])),
         ("“You’re absolutely right”", "complimentary", _n(tics.get("absolutely_right")), "×", amt("right", ["on the house", "gratis", "our pleasure"])),
     ]

@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import sources
 
 IDLE_CUT_S = 30 * 60
-CACHE_VERSION = 4  # bump when a reader changes what it records
+CACHE_VERSION = 5  # bump when a reader changes what it records
 MEME_WORDS = ["no", "nope", "stop", "wtf", "wrong", "ugh", "bruh"]
 MEME_MAX_CHARS = 280  # longer prompts are mostly pasted logs/specs, not things you typed at it
 MEME_RE = re.compile(r"\b(" + "|".join(MEME_WORDS) + r")\b", re.I)
@@ -32,7 +32,39 @@ SLANG = [
     ("same error",   r"\bsame\s+(?:error|issue|problem|bug)\b"),
     ("keep going",   r"^\s*(?:keep\s+going|continue|go\s+on|proceed|go)\W*$"),
     ("yolo",         r"\byolo\b"),
+    # how a builder talks to it: orders, repeats, blame, and the business plan
+    ("dont",         r"\b(?:don'?t|do\s+not|never)\b"),
+    ("i said",       r"\b(?:i\s+(?:already\s+|just\s+)?(?:said|told\s+you|asked)|(?:like|as)\s+i\s+said)\b"),
+    ("why did you",  r"\bwhy\s+(?:did|would|are|do)\s+you\b|\bwhy\s+is\s+it\b"),
+    ("think harder", r"\bultrathink\b|\bthink\s+(?:harder|hard|deeply|carefully|step\s+by\s+step)\b"),
+    ("revert",       r"\b(?:revert|undo|roll\s?back|git\s+reset|put\s+it\s+back)\b"),
+    ("prod",         r"\b(?:prod|production)\b"),
+    ("push to main", r"\b(?:push|commit|merge)\s+(?:it\s+|this\s+|that\s+)?(?:straight\s+|directly\s+)?(?:to|into)\s+(?:main|master|prod)\b|\bforce[\s-]push\b"),
+    ("mvp",          r"\bmvp\b"),
+    ("refactor",     r"\brefactor\w*|\bclean\s?(?:it\s+)?up\b|\brewrite\b"),
+    ("quick",        r"\b(?:quick|quickly|real\s+quick|simple|simply|easy|trivial|one[\s-]liner)\b"),
+    ("slop",         r"\bslop\b"),
+    ("hallucinated", r"\bhallucinat\w*|\bmade\s+(?:that|it|this)\s+up\b|\b(?:doesn'?t|does\s+not)\s+exist\b"),
+    ("you deleted",  r"\byou\s+(?:just\s+)?(?:deleted|removed|broke|overwrote|nuked|wiped)\b"),
+    ("brainrot",     r"\b(?:skill\s+issue|cracked|goated|cursed|unhinged|no\s+cap|lowkey|highkey|ngl|fr\s+fr)\b"),
+    ("one-shot",     r"\bone[\s-]?shot\w*"),
+    ("scale",        r"\bscal(?:e|es|ed|able|ability|ing)\b"),
+    ("startup",      r"\b(?:saas|startup|monetiz\w+|mrr|arr|revenue|paywall|waitlist|landing\s+page|launch\w*|go\s+viral)\b"),
+    ("you decide",   r"\b(?:you\s+decide|up\s+to\s+you|your\s+call|whatever\s+you\s+think|dealer'?s\s+choice)\b"),
+    ("my bad",       r"\b(?:sorry|my\s+bad|my\s+fault|my\s+mistake|oops)\b"),
+    ("insults",      r"\b(?:idiot\w*|stupid|dumb|useless|moron\w*|garbage|pathetic|lazy|incompetent)\b"),
+    ("swears",       r"\b(?:fuck\w*|shit\w*|damn\w*|goddamn\w*|ffs|bullshit|crap)\b"),
+    ("context",      r"\bcompaction\b|\bauto[\s-]?compact\w*|\bcontext\s+(?:window|limit|length)\b|\bout\s+of\s+context\b"),
+    ("for now",      r"\bfor\s+now\b|\btemporar(?:y|ily)\b|\bhack(?:y|ed)?\b|\bquick\s+fix\b"),
+    ("praise",       r"\b(?:perfect|nice|great\s+job|good\s+job|amazing|love\s+it|beautiful|well\s+done)\b"),
+    ("tests",        r"\btests?\b|\btesting\b|\bpytest\b|\bunit\s+tests?\b"),
 ]
+# stats written by this version carry the phrases above; older JSON lacks them, and a
+# roast about a count of zero must not fire just because the count was never taken
+SIGNALS = 2
+# days you were supposed to be somewhere else (month, day)
+HOLIDAYS = {(12, 25): "Christmas Day", (1, 1): "New Year's Day", (12, 31): "New Year's Eve", (2, 14): "Valentine's Day",
+            (10, 31): "Halloween"}
 SLANG_RE = [(l, re.compile(p, re.I)) for l, p in SLANG]
 SHORT_PROMPT_CHARS = 15
 POLITE_RE = re.compile(r"\b(please|pls|plz|thanks|thank you|thx|ty)\b", re.I)
@@ -79,6 +111,19 @@ TICS = {
     "apologies": re.compile(r"\b(?:I apologi[sz]e|my apologies|sorry about that|my mistake|you(?:'|’)?re right to (?:push back|call))", re.I),
     "perfect": re.compile(r"(?:^|\n)\s*(?:Perfect|Excellent|Great)!", re.I),
     "lets": re.compile(r"\blet me\b", re.I),
+    # the house style of a language model that has just written some code
+    "great_question": re.compile(r"\b(?:great|good|excellent) (?:question|point|catch|idea|call)\b", re.I),
+    "prod_ready": re.compile(r"\bproduction[\s-]ready\b|\benterprise[\s-]grade\b|\bbattle[\s-]tested\b", re.I),
+    "comprehensive": re.compile(r"\bcomprehensive\b|\brobust\b", re.I),
+    "see_issue": re.compile(r"\bI (?:can )?(?:see|found|understand|spotted) the (?:issue|problem|bug)\b|\bthe (?:issue|problem) is\b", re.I),
+    "should_work": re.compile(r"\b(?:this|that|it|everything) should (?:now )?(?:work|be fixed|be working|fix|resolve)\b|\bshould (?:work|be (?:working|fixed)) now\b", re.I),
+    "successfully": re.compile(r"\bsuccessfully\b", re.I),
+    "emoji": re.compile("[\u2705\U0001F389\U0001F680\u2728\U0001F3AF\U0001F4AA]"),
+    "tests_pass": re.compile(r"\ball (?:\d+ )?(?:the )?tests? (?:are |now )?pass(?:ing|ed|es)?\b|\btests? (?:are )?(?:all )?passing\b", re.I),
+    "self_correct": re.compile(r"(?:^|\n)\s*(?:Actually|Wait)\b[,.! ]", re.I),
+    "placeholder": re.compile(r"\bplaceholder\b|\bfor simplicity\b|\bin a real (?:app|application|implementation|system|world)\b|\bsimplified version\b|\bmock(?:ed)? (?:data|implementation)\b", re.I),
+    "summary": re.compile(r"(?:^|\n)\s*(?:#+\s*|\*\*)?(?:Summary|What I (?:did|changed)|Changes made)\b|\b(?:in summary|here'?s (?:a|the) summary)\b", re.I),
+    "let_me_know": re.compile(r"\blet me know if\b|\bwould you like me to\b|\bwant me to\b", re.I),
 }
 # ported from upstream WEEKDAY_NAMES (python weekday(): Monday=0)
 WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -469,11 +514,20 @@ def summarize(st, since, tz, until=None):
         if lo <= t < hi:
             tools[name] += 1; cli_tools[cli] += 1
     prompts, meme, slang, buzz = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
-    polite = caps = chars = short = 0
+    polite = caps = chars = short = longest_prompt = 0
+    prompt_days, holidays = collections.Counter(), collections.Counter()
+    latest = None  # the prompt sent deepest into the night: (minutes past midnight, when), before 5am only
     for cli, t, n, words, pol, cap, bz in st["prompts"]:
         if not lo <= t < hi:
             continue
         prompts[cli] += 1; chars += n; polite += pol; caps += cap; short += 0 < n <= SHORT_PROMPT_CHARS
+        longest_prompt = max(longest_prompt, n)
+        when = loc(t)
+        prompt_days[when.date()] += 1
+        if (when.month, when.day) in HOLIDAYS:
+            holidays[HOLIDAYS[(when.month, when.day)]] += 1
+        if when.hour < 5 and (latest is None or when.hour * 60 + when.minute > latest[0]):
+            latest = (when.hour * 60 + when.minute, when)
         for w in words:
             if w.startswith("slang:"):
                 slang[w[6:]] += 1
@@ -496,6 +550,7 @@ def summarize(st, since, tz, until=None):
         prev = day
 
     busiest_day = max(day_secs.items(), key=lambda x: x[1], default=(None, 0))
+    prompt_day = max(prompt_days.items(), key=lambda x: x[1], default=(None, 0))
     tok_total = collections.Counter()
     for tk in tok.values():
         tok_total.update(tk)
@@ -527,6 +582,11 @@ def summarize(st, since, tz, until=None):
         "caps_prompts": caps,
         "prompt_chars_avg": round(chars / max(1, sum(prompts.values()))),
         "short_prompts": short,
+        "signals": SIGNALS,
+        "longest_prompt_chars": longest_prompt,
+        "busiest_prompt_day": {"date": prompt_day[0].isoformat() if prompt_day[0] else None, "prompts": prompt_day[1]},
+        "latest_prompt": {"time": latest[1].strftime("%H:%M"), "date": latest[1].date().isoformat()} if latest else None,
+        "holidays": holidays.most_common(),
         "slang": slang.most_common(),
         "parallel": {"max": most, "hours_3plus": round(crowded / 3600, 1)},
         "agent_tics": dict(tics),

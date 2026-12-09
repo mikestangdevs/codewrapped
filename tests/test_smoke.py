@@ -175,6 +175,8 @@ class Smoke(unittest.TestCase):
             self.assertGreaterEqual(s["meme"]["total"], 5)
             self.assertEqual(dict(s["slang"]).get("bro"), 1)
             self.assertEqual(dict(s["slang"]).get("still broken"), 1)
+            self.assertEqual(s["signals"], 2)
+            self.assertEqual(s["busiest_prompt_day"]["date"], "2026-03-02")
             self.assertIn("Bash", dict(s["top_tools"]))
             # the wrap folder: page with stats inlined, every card at every size
             page = read(os.path.join(out, "index.html"))
@@ -218,7 +220,7 @@ class Unique(unittest.TestCase):
         b["range"]["first_event"] = "2026-01-19T07:03:11-08:00"
         b.update(polite=900, caps_prompts=0, short_prompts=200, prompt_chars_avg=1900, longest_streak_days=160,
                  parallel={"max": 20, "hours_3plus": 400.0}, meme={"total": 40, "by_word": [["no", 40]]},
-                 slang=[["just", 300], ["lgtm", 40]], agent_tics={"lets": 900, "apologies": 400})
+                 slang=[["just", 300], ["tests", 120]], agent_tics={"lets": 900, "apologies": 400})
         return a, b
 
     def test_different_people_different_review(self):
@@ -241,7 +243,8 @@ class Unique(unittest.TestCase):
         from codewrapped import roast
         for s in self.people():
             sf = roast.surfaces(s)
-            keys = [r["key"] for k in ("you", "agent", "post", "notes") for r in sf[k]] + [sf["note"]["key"]]
+            keys = [r["key"] for k in ("you", "agent", "post", "notes", "complaint") for r in sf[k]] + [sf["note"]["key"]]
+            self.assertLessEqual(len(sf["complaint"]), 9)
             self.assertEqual(len(keys), len(set(keys)), keys)
             self.assertLessEqual(len(roast.post(s, "The Intern")), 230)
 

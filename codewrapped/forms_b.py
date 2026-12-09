@@ -98,6 +98,11 @@ def _personalities(s):
     caps = _n(s.get("caps_prompts"))
     yolo = sum(_n(slang.get(k)) for k in ("ship it", "lfg", "yolo", "vibes", "lgtm", "cooked"))
     tag = lambda name, *options: roast.pick(s, "tag:" + name, options)
+    g = lambda *keys: sum(_n(slang.get(k)) for k in keys)
+    founder = g("startup", "scale", "mvp")
+    rage = g("swears", "insults") + _n(dict((s.get("meme") or {}).get("by_word") or []).get("wtf"))
+    cowboy = g("push to main", "ship it", "yolo", "for now")
+    backseat = g("dont", "i said", "why did you")
 
     # (name, tagline, score 0..1, why). every score is "how far past normal", so the winner is
     # the thing you overdo most. the commonest traits are capped so they don't win by default.
@@ -119,10 +124,10 @@ def _personalities(s):
          lvl(ls, 6, 20), f"one sitting lasted {ls:g} hours"),
         ("The Polyamorist", tag("poly", "Never met an agent they wouldn't try.",
                                 "Loyal to no model. Benchmarks them all on feelings."),
-         lin(len(real), 2.5, 6) * (1 if real_share < .75 else .5), f"{len(agents)} different agents on staff"),
+         lin(len(real), 2.5, 6) * (1 if real_share < .75 else .5), f"{len(real)} different agents on staff"),
         ("The Loyalist", tag("loyal", "Found their agent. Stopped looking.",
                              "One agent. For better or worse. Mostly worse, some weeks."),
-         .6 * lin(top_share, .9, 1) if agents else 0,
+         .3 * lin(top_share, .9, 1) if agents else 0,
          f"{top_share * 100:.0f}% of hours with {agents[0]['name'] if agents else 'one agent'}"),
         ("The Novelist", tag("novel", "Every prompt is a chapter. Some are a trilogy.",
                              "Writes the spec, the context and the backstory. Every time."),
@@ -160,6 +165,18 @@ def _personalities(s):
         ("The Shouter", tag("caps", "ALL CAPS. ALL THE TIME. IT HELPS.",
                             "Believes the model can hear tone. Types accordingly."),
          lvl(caps / p, .002, .03), f"{int(caps):,} prompts in ALL CAPS"),
+        ("The Founder", tag("founder", "Pre-revenue. Post-token. The deck is in the prompt history.",
+                            "Building a unicorn. Current valuation: one invoice from a model provider."),
+         lvl(founder / p, .004, .04), f'mentioned launch, scale or MRR {int(founder):,} times'),
+        ("The Rage Prompter", tag("rage", "Debugs by volume. The model has heard things.",
+                                  "Types like the keyboard owes them money."),
+         lvl(rage / p, .004, .04), f"{int(rage):,} swears, insults and “wtf”s, typed at software"),
+        ("The Cowboy", tag("cowboy", "Pushes to main. Reverts on main. Lives on main.",
+                           "Code review is something that happens to other people."),
+         lvl(cowboy / p, .002, .02), f'said "push to main", "ship it" or "for now" {int(cowboy):,} times'),
+        ("The Backseat Driver", tag("backseat", "“Don't.” “I said don't.” “Why did you.”",
+                                    "Lets the agent drive. Narrates every turn. Grabs the wheel."),
+         lvl(backseat / p, .03, .2), f"{int(backseat):,} “don't”s, “I told you”s and “why did you”s"),
         ("The Vibe Coder", tag("vibe", "Ships first. Reads the diff never.",
                                "lgtm is a lifestyle. Tests are a vibe killer."),
          lvl(yolo / p, .002, .02), f'said "ship it", "lgtm" or "yolo" {int(yolo):,} times'),
@@ -169,7 +186,7 @@ def _personalities(s):
     ranked = sorted(cands, key=lambda c: (-c[2], c[0]))
     out = []
     for i, (name, tag, score, why) in enumerate(ranked):
-        reasons = [why] + [c[3] for c in ranked if c[0] != name and c[2] > .2][:4]
+        reasons = [roast.singular(r) for r in [why] + [c[3] for c in ranked if c[0] != name and c[2] > .2][:4]]
         if top_tool and calls:
             reasons.append(f"favorite tool: {top_tool}")
         out.append((name, tag, reasons[:5]))

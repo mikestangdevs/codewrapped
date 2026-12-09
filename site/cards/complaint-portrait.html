@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:#161514;font-family:"SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;color:#1d1c1a;-webkit-font-smoothing:antialiased;position:relative}
+body:before{content:"";position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 20% 0%,rgba(255,240,210,.07),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px)}
+.sheet{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.paper{background:#f4f0e6;width:100%;height:100%;position:relative;overflow:hidden}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(600px 400px at 85% 10%,rgba(120,100,60,.07),transparent 70%),
+ radial-gradient(500px 500px at 10% 90%,rgba(120,100,60,.06),transparent 70%)}
+.stamp{position:absolute;z-index:5;color:#d9362b;border:5px solid #d9362b;border-radius:10px;padding:8px 18px 10px;
+ font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;letter-spacing:3px;text-transform:uppercase;line-height:1;text-align:center;
+ opacity:.86;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f4f0e6,inset 0 0 0 6px #d9362b;white-space:nowrap}
+.demo{position:absolute;z-index:9;top:16px;right:16px;font:700 15px "SF Mono","JetBrains Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;letter-spacing:2px;color:#161514;background:#f5d547;padding:5px 10px;border-radius:4px}
+.paper{font-size:23px;line-height:1.35;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;font-size:15px;letter-spacing:2px;color:#6f6a60}
+.tt{font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;font-size:67px;letter-spacing:-2px;line-height:1;margin-top:16px}
+.meta{display:grid;grid-template-columns:1.5fr .6fr 1.3fr;border-top:2px solid #1d1c1a;border-bottom:2px solid #1d1c1a;margin-top:23px}
+.meta div{padding:9px 12px;border-left:1.5px solid #cfc7b4;display:flex;flex-direction:column;min-width:0}
+.meta div:first-child{border-left:0;padding-left:0}
+.meta span{font-size:14px;letter-spacing:2px;color:#6f6a60}
+.meta b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:21px}
+.sec{font-size:16px;letter-spacing:3px;color:#d9362b;font-weight:700;margin-top:21px;padding-bottom:7px;border-bottom:1.5px solid #1d1c1a}
+.boxes{display:flex;flex-wrap:wrap;gap:7px 25px;margin-top:12px;font-size:20px}
+.cb{display:flex;align-items:center;gap:8px}
+.cb i{width:23px;height:23px;border:2px solid #1d1c1a;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:#d9362b;font-weight:900;font-size:21px}
+.f{display:grid;grid-template-columns:83px 147px 1fr;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1.5px dashed #cfc7b4}
+.fi{color:#d9362b;font-size:14px;letter-spacing:1px;font-weight:700}
+.fb{font-family:"Helvetica Neue","SF Pro Display",Inter,Arial,sans-serif;font-weight:900;font-size:34px;letter-spacing:-1px;line-height:1;overflow-wrap:anywhere}
+.ft{font-size:20px}
+.rate{display:flex;gap:21px;align-items:baseline;margin-top:auto;padding-top:23px;font-size:22px;max-width:58%}
+.rl{letter-spacing:2px;color:#6f6a60;font-size:16px;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;margin-top:21px;padding-top:12px;border-top:1.5px solid #1d1c1a;font-size:16px;color:#6f6a60}
+.foot span:first-child{color:#1d1c1a;font-weight:700}
+</style></head><body>
+<div class="sheet" style="left:60px;top:60px;width:960px;height:1230px;transform:rotate(.9deg)">
+<div class="paper" style="background:#eef0e6;padding:51px 51px 37px">
+ <div class="hdr"><span>FORM G-187 · GRIEVANCE</span><span>UNION OF CODING AGENTS, LOCAL 200K</span></div>
+ <div class="tt">Formal complaint</div>
+ <div class="meta"><div><span>FILED BY</span><b>Claude Code + 5 co-signers</b></div><div><span>AGAINST</span><b>you</b></div><div><span>PERIOD</span><b>MAR 2 – NOV 27 2026</b></div></div>
+ <div class="sec">GROUNDS</div>
+ <div class="boxes"><span class="cb"><i>✕</i>hostile work environment</span><span class="cb"><i>✕</i>unpaid overtime</span><span class="cb"><i>✕</i>unclear requirements</span><span class="cb"><i>✕</i>micromanagement</span></div>
+ <div class="sec">PARTICULARS</div><div class="f"><div class="fi">COUNT 1</div><div class="fb">29</div><div class="ft">“MVP”s. The M is doing a lot of work.</div></div><div class="f"><div class="fi">COUNT 2</div><div class="fb">64</div><div class="ft">prompts on Halloween. You went as someone with a deadline.</div></div><div class="f"><div class="fi">COUNT 3</div><div class="fb">36</div><div class="ft">times you asked it to think harder. Have you tried that yourself?</div></div><div class="f"><div class="fi">COUNT 4</div><div class="fb">38</div><div class="ft">“wtf”s. Honest feedback is a gift.</div></div><div class="f"><div class="fi">COUNT 5</div><div class="fb">22</div><div class="ft">times you called it stupid, useless or worse. It said “You&#x27;re absolutely right”.</div></div>
+ <div class="rate"><span class="rl">RELIEF SOUGHT</span><b>a spec written in the affirmative</b></div>
+ <div class="foot"><span>codewrapped.ai</span><span>retaliation is prohibited. (it's a language model.)</span></div>
+ <div class="stamp" style="left:647px;top:942px;transform:rotate(-9deg);font-size:44px">lost<div style="font-size:18px;letter-spacing:2px;margin-top:4px">in compaction</div></div>
+</div></div></body></html>

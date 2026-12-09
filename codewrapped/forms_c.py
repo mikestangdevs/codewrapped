@@ -96,4 +96,76 @@ h1{{font:900 {fs * 2.5:.0f}px/1 {SANS};letter-spacing:-2px;margin-top:{fs * .3:.
     return card.page(W, H, body, css)
 
 
-CARDS = {"leaderboard": leaderboard_html}
+# ---------------------------------------------------------------------------- the complaint
+
+def complaint_html(s, size="portrait", demo=False, redact=False):
+    """a grievance your agents filed against you: the findings about you that the review had no room for"""
+    W, H = card.SIZES[size]
+    fs = {"square": 20, "portrait": 23, "story": 26}[size]
+    pw, ph = W - 120, H - 120
+    rows = roast.surfaces(s, redact)["complaint"][:{"square": 3, "portrait": 5, "story": 9}[size]]
+    agents = [a for a in s.get("agents") or [] if _num(a.get("hours")) > 0 or _num(a.get("sessions")) > 0]
+    filer = (agents[0].get("name") or agents[0].get("id")) if agents else "your agent"
+    others = f" + {len(agents) - 1} co-signer{'s' if len(agents) != 2 else ''}" if len(agents) > 1 else ""
+    prompts = _num(s.get("human_prompts"))
+    p = max(prompts, 1)
+    slang = dict(s.get("slang") or [])
+    no = _num((s.get("meme") or {}).get("total"))
+    hist = s.get("hour_histogram") or []
+    late = sum(hist[h] for h in (22, 23, 0, 1, 2, 3, 4)) / (sum(hist) or 1) if len(hist) == 24 else 0
+    hostile = slang.get("swears", 0) + slang.get("insults", 0) >= 10 or _num(s.get("caps_prompts")) / p >= .003
+    grounds = [(hostile, "hostile work environment"), (late >= .15 or _num(s.get("longest_streak_days")) >= 30, "unpaid overtime"),
+               (_num(s.get("short_prompts")) / p >= .15 or slang.get("actually", 0) / p >= .005, "unclear requirements"),
+               (no / p >= .04 or slang.get("dont", 0) / p >= .03, "micromanagement")]
+    box = lambda on, label: f'<span class="cb"><i>{"✕" if on else ""}</i>{e(label)}</span>'
+    counts = "".join(f'<div class="f"><div class="fi">COUNT {i}</div><div class="fb"{card.fit(r["big"], 8, 1.5)}>{e(r["big"])}</div><div class="ft">{e(r["line"])}</div></div>'
+                     for i, r in enumerate(rows, 1)) or \
+        '<div class="f"><div class="fi">COUNT 0</div><div class="fb">—</div><div class="ft">Nothing to report. The complainant is suspicious of that.</div></div>'
+    wants = []  # what the agents are asking for, from what they went without
+    if prompts >= 50 and _num(s.get("polite")) / p < .01:
+        wants.append("one (1) thank-you, in writing")
+    if late >= .15:
+        wants.append("a bedtime. Yours.")
+    if _num((s.get("parallel") or {}).get("max")) >= 4:
+        wants.append("fewer siblings")
+    if slang.get("dont", 0) >= 20:
+        wants.append("a spec written in the affirmative")
+    relief = roast.pick(s, "comp:relief", wants or ["a complete sentence", "requirements, any", "one weekend"])
+    verdict, sub = roast.pick(s, "comp:stamp", [("denied", "by you"), ("ignored", "see: all prior prompts"), ("lost", "in compaction")])
+    body = f"""{'<div class="demo">DEMO DATA</div>' if demo else ''}
+<div class="sheet" style="left:60px;top:60px;width:{pw}px;height:{ph}px;transform:rotate(.9deg)">
+<div class="paper" style="background:#eef0e6;padding:{fs * 2.2:.0f}px {fs * 2.2:.0f}px {fs * 1.6:.0f}px">
+ <div class="hdr"><span>FORM G-{_num(s.get('sessions')) % 1000:03d} · GRIEVANCE</span><span>UNION OF CODING AGENTS, LOCAL 200K</span></div>
+ <div class="tt">Formal complaint</div>
+ <div class="meta"><div><span>FILED BY</span><b>{e(filer)}{e(others)}</b></div><div><span>AGAINST</span><b>you</b></div><div><span>PERIOD</span><b>{e(card.period(s))}</b></div></div>
+ <div class="sec">GROUNDS</div>
+ <div class="boxes">{''.join(box(on, label) for on, label in grounds)}</div>
+ <div class="sec">PARTICULARS</div>{counts}
+ <div class="rate"><span class="rl">RELIEF SOUGHT</span><b>{e(relief)}</b></div>
+ <div class="foot"><span>{e(SITE)}</span><span>retaliation is prohibited. (it's a language model.)</span></div>
+ {card.stamp(verdict, pw - fs * (len(verdict) * 1.9 + 6), ph - fs * 12.5, -9, fs * 1.9, sub)}
+</div></div>"""
+    css = f""".paper{{font-size:{fs}px;line-height:1.35;display:flex;flex-direction:column}}
+.hdr{{display:flex;justify-content:space-between;font-size:{fs * .66:.0f}px;letter-spacing:2px;color:{INK2}}}
+.tt{{font-family:{SANS};font-weight:900;font-size:{fs * 2.9:.0f}px;letter-spacing:-2px;line-height:1;margin-top:{fs * .7:.0f}px}}
+.meta{{display:grid;grid-template-columns:1.5fr .6fr 1.3fr;border-top:2px solid {INK};border-bottom:2px solid {INK};margin-top:{fs:.0f}px}}
+.meta div{{padding:{fs * .4:.0f}px {fs * .5:.0f}px;border-left:1.5px solid {RULE};display:flex;flex-direction:column;min-width:0}}
+.meta div:first-child{{border-left:0;padding-left:0}}
+.meta span{{font-size:{fs * .62:.0f}px;letter-spacing:2px;color:{INK2}}}
+.meta b{{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:{fs * .9:.0f}px}}
+.sec{{font-size:{fs * .7:.0f}px;letter-spacing:3px;color:{STAMP};font-weight:700;margin-top:{fs * .9:.0f}px;padding-bottom:{fs * .3:.0f}px;border-bottom:1.5px solid {INK}}}
+.boxes{{display:flex;flex-wrap:wrap;gap:{fs * .3:.0f}px {fs * 1.1:.0f}px;margin-top:{fs * .5:.0f}px;font-size:{fs * .85:.0f}px}}
+.cb{{display:flex;align-items:center;gap:8px}}
+.cb i{{width:{fs:.0f}px;height:{fs:.0f}px;border:2px solid {INK};display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:{STAMP};font-weight:900;font-size:{fs * .9:.0f}px}}
+.f{{display:grid;grid-template-columns:{fs * 3.6:.0f}px {fs * 6.4:.0f}px 1fr;gap:{fs * .6:.0f}px;align-items:baseline;padding:{fs * .5:.0f}px 0;border-bottom:1.5px dashed {RULE}}}
+.fi{{color:{STAMP};font-size:{fs * .6:.0f}px;letter-spacing:1px;font-weight:700}}
+.fb{{font-family:{SANS};font-weight:900;font-size:{fs * 1.5:.0f}px;letter-spacing:-1px;line-height:1;overflow-wrap:anywhere}}
+.ft{{font-size:{fs * .86:.0f}px}}
+.rate{{display:flex;gap:{fs * .9:.0f}px;align-items:baseline;margin-top:auto;padding-top:{fs:.0f}px;font-size:{fs * .95:.0f}px;max-width:58%}}
+.rl{{letter-spacing:2px;color:{INK2};font-size:{fs * .7:.0f}px;white-space:nowrap}}
+.foot{{display:flex;justify-content:space-between;margin-top:{fs * .9:.0f}px;padding-top:{fs * .5:.0f}px;border-top:1.5px solid {INK};font-size:{fs * .7:.0f}px;color:{INK2}}}
+.foot span:first-child{{color:{INK};font-weight:700}}"""
+    return card.page(W, H, body, css)
+
+
+CARDS = {"leaderboard": leaderboard_html, "complaint": complaint_html}

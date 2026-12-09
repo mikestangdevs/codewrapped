@@ -49,7 +49,7 @@ p{{font:500 22px/1.45 {card.MONO};color:#b9b3a7;margin-top:22px}}
 </style></head><body><div class="dots"></div>
 <div class="l"><div class="mk"><svg width="34" height="34" viewBox="0 0 26 26"><path d="M5 2h16v19l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" fill="{card.PAPER}"/><path d="M8.5 7h9M8.5 10.5h9M8.5 14h5" stroke="{card.DESK}" stroke-width="1.6"/><circle cx="17.5" cy="14.5" r="2.4" fill="{card.STAMP}"/></svg>codewrapped</div>
 <h1>Spotify Wrapped for your coding agents.</h1>
-<p>Twelve forms of paperwork about you, printed from your local logs.</p>
+<p>Fourteen forms of paperwork about you, printed from your local logs.</p>
 <div class="cmd"><b>$</b> uvx codewrapped-cli</div></div>
 {cards}</body></html>"""
 

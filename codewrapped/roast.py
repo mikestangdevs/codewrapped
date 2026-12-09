@@ -13,7 +13,7 @@ Two people with different numbers should get different paperwork, so:
 roasts() is the ranked list as (spice, who, big, line), who being "you" or "agent".
 titles() hands out the -maxxing titles you earned, and post() writes the text for your post.
 """
-import math, zlib
+import math, re, zlib
 
 WAR_AND_PEACE_TOKENS = 780_000  # ~587k words
 
@@ -44,6 +44,11 @@ def lin(v, lo, hi):
     if not v or v <= lo:
         return 0.0
     return min(1.0, (v - lo) / (hi - lo))
+
+
+def singular(text):
+    """“1 hours” -> “1 hour”, for the counts that can come out as exactly one"""
+    return re.sub(r"(?<![\d,.])1 (times|hours|days|prompts|buzzwords|jobs|sessions|agents)\b", lambda m: "1 " + m.group(1)[:-1], text)
 
 
 def seed(s):
@@ -106,14 +111,14 @@ def ranked(s, redact=False):
     tools = dict(s.get("top_tools") or [])
     slang = dict(s.get("slang") or [])
 
-    if no and right >= 3:
+    if no >= 10 and right >= 3:
         add("no_right", "agent", 95, .5 * lvl(no / p, .03, .15) + .5 * lvl(right / msgs, 1e-4, 2e-3), f"{no:,}", [
             f"times you told it “no”. It said “You're absolutely right” {right:,} times. Nobody learned anything.",
             f"times you told it “no”. It agreed with you {right:,} times, out loud, and changed nothing.",
             f"“no”s from you, {right:,} “You're absolutely right”s from it. A marriage, basically.",
         ], [f"I told it “no” {no:,} times. It said I was absolutely right {right:,} times. Nobody learned anything.",
             f"{no:,} “no”s from me, {right:,} “you're absolutely right”s from it. We're in counseling."])
-    elif no:
+    elif no >= 10:
         add("no", "you", 80, lvl(no / p, .03, .15), f"{no:,}", [
             "times you told it “no”. It nodded, then did it again.",
             "times you told it “no”. Toddlers hear it less.",
@@ -163,9 +168,9 @@ def ranked(s, redact=False):
             "in a row without a day off. HR would step in, if you had HR.",
             "straight. Even the cron jobs take a day off.",
         ], [f"{streak} days in a row without a day off."])
-    if tk >= WAR_AND_PEACE_TOKENS * 10:
+    if tk >= 1e9:
         reread = cr / tk if tk else 0
-        tail = f" {reread * 100:.0f}% of it was re-reading the same context." if reread > .5 else ""
+        tail = f" {reread * 100:.0f}% of it was re-reading the same context." if .5 < reread < .93 else ""  # past .93 the cache roast says it
         add("warpeace", "agent", 70, lvl(tk, 1e9, 5e11), f"{_n(tk / WAR_AND_PEACE_TOKENS)}×", [
             f"War and Peace, in tokens.{tail}",
             f"War and Peace, by token count. Tolstoy needed six years.{tail}",
@@ -200,7 +205,7 @@ def ranked(s, redact=False):
             add("rude", "you", 78, lvl(prompts, 50, 5000), "0", [
                 "times you said please or thanks. The machines are taking notes.",
                 f"pleases or thank-yous in {prompts:,} prompts. Raised by wolves.",
-                f"thank-yous. It ran {_n(calls)} tool calls for you. Not one.",
+                f"thank-yous. It ran {_n(calls)} tool calls for you. Not one." if calls >= 100 else "thank-yous. Not one. It noticed.",
             ], ["I said please 0 times. The machines are taking notes.",
                 f"0 pleases in {prompts:,} prompts. I'll be first against the wall."])
         elif polite / prompts >= .03:
@@ -216,13 +221,16 @@ def ranked(s, redact=False):
             "prompts in ALL CAPS. The model does not have ears. Or feelings. Probably.",
             "prompts typed entirely in capitals. Volume is not a parameter.",
         ], [f"I sent {caps:,} prompts in ALL CAPS. It heard me the first time."])
-    agents = [a for a in s.get("agents", []) if a["hours"] >= .5 or a["sessions"] >= 3]
-    if len(agents) >= 4:
-        add("agents", "you", 68, lin(len(real_agents(s)), 2, 7), f"{len(agents)}", [
+    agents = [a for a in s.get("agents", []) if (a.get("hours") or 0) >= .5 or (a.get("sessions") or 0) >= 3]
+    real = real_agents(s)
+    top = max(agents, key=lambda a: a["hours"], default=None)
+    share = top["hours"] / (sum(a["hours"] for a in agents) or 1) if top else 0
+    if len(real) >= 4 and share < .8:
+        add("agents", "you", 68, lin(len(real), 3, 7), f"{len(real)}", [
             "different coding agents. Commitment issues.",
             "different coding agents. You don't have a workflow, you have a dating app.",
             "coding agents on payroll. They have never met each other.",
-        ], [f"I used {len(agents)} different coding agents. Commitment issues."])
+        ], [f"I used {len(real)} different coding agents. Commitment issues."])
     if hours >= 10 and tk / hours >= 30e6:
         add("tokens", "you", 86, lvl(tk / hours, 30e6, 150e6), _n(tk / hours), [
             "tokens an hour, every hour you were on. Tokenmaxxing is not a personality. It is now.",
@@ -236,18 +244,16 @@ def ranked(s, redact=False):
             "of your tokens were re-reads. It keeps checking, like you with the stove.",
             "of all tokens were the same context, read again. A goldfish, but expensive.",
         ])
-    top = max(agents, key=lambda a: a["hours"], default=None)
-    share = top["hours"] / (sum(a["hours"] for a in agents) or 1) if top else 0
     if top and len(agents) >= 2 and share >= .8 and hours >= 20:
         mx = maxxing(top["id"])
         add("loyal", "you", 74, lin(share, .8, .99), f"{share * 100:.0f}%", [
             f"of your hours were with {top['name']}. {mx}. At this point it's a relationship.",
             f"of your hours went to {top['name']}. {mx}. The others are starting to talk.",
-            f"{top['name']}, {top['name']}, {top['name']}. {mx}. You could at least see other models.",
+            f"of your hours, one agent: {top['name']}. {mx}. You could at least see other models.",
         ], [f"{share * 100:.0f}% of it with {top['name']}. {mx}. It's a relationship now."])
     par = s.get("parallel") or {}
     if par.get("max", 0) >= 4:
-        crowd = f" {par['hours_3plus']:,.0f} hours with three or more going." if par.get("hours_3plus", 0) >= 1 else ""
+        crowd = singular(f" {par['hours_3plus']:,.0f} hours with three or more going.") if par.get("hours_3plus", 0) >= 1 else ""
         add("parallel", "you", 82, lvl(par["max"], 4, 24), f"{par['max']}", [
             f"sessions running at once.{crowd} You're not a developer anymore, you're middle management.",
             f"sessions at once.{crowd} That's not multitasking, that's a call center.",
@@ -267,7 +273,8 @@ def ranked(s, redact=False):
             add("heckle", "you", 67, lvl(pph, 20, 60), f"{pph:.0f}", [
                 "prompts an hour. Let it finish a sentence.",
                 "prompts an hour. That's not pair programming, that's heckling.",
-                f"prompts an hour. One every {60 / pph:.0f} minutes. It was still typing.",
+                (f"prompts an hour. One every {3600 / pph:.0f} seconds. It was still typing." if pph > 40 else
+                 f"prompts an hour. One every {60 / pph:.0f} minutes. It was still typing."),
             ])
         elif pph <= 3:
             add("absent", "you", 59, lvl(3 / pph, 1, 4), f"{pph:.1f}", [
@@ -372,17 +379,20 @@ def ranked(s, redact=False):
             ], [f"{wknd * 100:.0f}% of my hours were on weekends. Grass is free, apparently."])
     bd = s.get("busiest_day") or {}
     if bd.get("hours", 0) >= 14:
+        bdd = _date(bd.get("date"))
+        bdon = f" ({bdd:%A}, {bdd:%b} {bdd.day})" if bdd else ""
         add("bigday", "you", 69, lin(bd["hours"], 14, 23), f"{bd['hours']:g}h", [
-            "in a single day. That's not a workday, that's a hostage situation.",
-            "in one day. There are only 24. You know that, right?",
-            "on one calendar day. Somebody check on them.",
+            f"in a single day{bdon}. That's not a workday, that's a hostage situation.",
+            f"in one day{bdon}. There are only 24. You know that, right?",
+            f"on one calendar day{bdon}. Somebody check on them.",
         ], [f"{bd['hours']:g} hours in one day. I'm fine.", f"{bd['hours']:g} hours in a single day. Nobody checked on me."])
     projs = [h for _, h in s.get("top_projects") or [] if h]
+    pname = "one project" if redact or not (s.get("top_projects") or [[None]])[0][0] else (s.get("top_projects"))[0][0]
     if projs and hours >= 20 and projs[0] / hours >= .6:
         add("oneproject", "you", 64, lin(projs[0] / hours, .6, .95), f"{projs[0] / hours * 100:.0f}%", [
-            "of your hours went into one project. It's still not done, is it.",
-            "of everything, on a single project. The sunk cost is load-bearing.",
-            "of your hours on one repo. It had better be a unicorn.",
+            f"of your hours went into {pname}. It's still not done, is it.",
+            f"of everything, on {pname}. The sunk cost is load-bearing.",
+            f"of your hours on {pname}. It had better be a unicorn.",
         ], [f"{projs[0] / hours * 100:.0f}% of it on one project. It's still not done."])
     reads, edits, writes = tools.get("Read", 0), tools.get("Edit", 0), tools.get("Write", 0)
     if edits >= 50 and reads / edits >= 4:
@@ -430,8 +440,289 @@ def ranked(s, redact=False):
             "characters per prompt, on average. You could have written the code.",
             "characters a prompt. Your agent has asked for an executive summary.",
         ], [f"My average prompt is {chars:,} characters. That's not a prompt, that's a PRD."])
+
+    # ---- what you typed at it: orders, repeats, blame and the business plan
+    def say(key, who, base, n, gate, lo, hi, lines, brags=(), per=None):
+        if n >= gate:
+            add(key, who, base, lvl(n / (per or p), lo, hi), f"{n:,}", lines, brags)
+    g = lambda k: slang.get(k, 0)
+    lets = tics.get("lets", 0)
+    sit = ls.get("hours", 0)
+    say("dont", "you", 84, g("dont"), 20, .03, .2, [
+        "times you said “don't”. It did.",
+        "“don't”s and “never”s. Each one was read as a suggestion.",
+        f"“don't”s from you, {lets:,} “let me”s from it. You can see the problem." if lets >= 100 else
+        "times you told it not to. Reverse psychology has a better hit rate.",
+    ], [f"I told it “don't” {g('dont'):,} times. It did."])
+    say("isaid", "you", 87, g("i said"), 5, .001, .012, [
+        "times you typed “I told you” or “like I said”. You're arguing with autocomplete. And losing.",
+        "“I already said”s. It has no memory of that. That is the whole product.",
+        "times you had to repeat yourself. Congratulations, you're a manager.",
+    ], [f"I typed “like I said” to a language model {g('i said'):,} times."])
+    say("whydid", "you", 82, g("why did you"), 5, .001, .012, [
+        "times you asked “why did you”. It didn't know either. It answered anyway.",
+        "“why did you”s. A postmortem, one prompt at a time.",
+        "times you demanded an explanation. You got a confident one. Not a true one.",
+    ], [f"I asked my agent “why did you” {g('why did you'):,} times. It never knew."])
+    say("think", "you", 80, g("think harder"), 3, .0005, .01, [
+        "times you told it to think harder. It billed you for the thinking.",
+        "“think harder”s and “ultrathink”s. Motivational speaking, for matrices.",
+        "times you asked it to think harder. Have you tried that yourself?",
+    ], [f"I told it to think harder {g('think harder'):,} times. It billed me for it."])
+    say("revert", "you", 78, g("revert"), 10, .003, .03, [
+        "times you said “undo” or “revert”. Ctrl-Z as a service.",
+        "“revert”s. Two steps forward, one git reset --hard.",
+        "rollbacks ordered. The best code it wrote was the code you deleted.",
+    ], [f"I said “revert” {g('revert'):,} times. Ctrl-Z as a service."])
+    say("prod", "you", 70, g("prod"), 10, .004, .04, [
+        "mentions of prod. Staging is for people who have staging.",
+        "times you said “prod”. There is no dev environment. There is only prod.",
+        "mentions of production. Each one a small prayer.",
+    ])
+    say("pushmain", "you", 83, g("push to main"), 3, .0003, .005, [
+        "times you said push to main. Branch protection is a state of mind.",
+        "“push to main”s. The code review was the friends you didn't make along the way.",
+        "pushes straight to main. The PR template has never been opened.",
+    ], [f"I told it to push straight to main {g('push to main'):,} times."])
+    say("mvp", "you", 66, g("mvp"), 3, .0003, .005, [
+        "mentions of “MVP”. It has been an MVP for a while now.",
+        "“MVP”s. The M is doing a lot of work.",
+        "times you said “MVP”. V2 is where the tests go.",
+    ])
+    say("refactor", "you", 62, g("refactor"), 10, .003, .03, [
+        "requests to refactor or clean up. It worked. You couldn't leave it alone.",
+        "“refactor”s. Same bugs, nicer folders.",
+        "cleanups ordered. The code is now beautifully wrong.",
+    ])
+    say("quick", "you", 80, g("quick"), 20, .01, .08, [
+        f"times you said “quick” or “simple”. Your longest sitting was {sit:g} hours." if sit >= 6 else
+        "times you said “quick” or “simple”. It was neither.",
+        "“quick”s and “simple”s. Every estimate you gave it was wrong.",
+        "times you promised it would be quick. Scope creep has your face.",
+    ], [f"I said “quick” or “simple” {g('quick'):,} times. My longest session was {sit:g} hours."] if sit >= 6 else ())
+    say("slop", "you", 79, g("slop"), 3, .0003, .005, [
+        "times you called it slop. You prompted the slop. You are the slop supply chain.",
+        "“slop”s. Garbage in, slop out.",
+        "times you said “slop”. A critic is born. Still merged it.",
+    ])
+    say("hallucinated", "agent", 85, g("hallucinated"), 3, .0003, .005, [
+        "times you caught it making things up. That you know of.",
+        "hallucinations flagged. The ones you didn't flag are in prod.",
+        "times it invented an API. Confidently. With docs.",
+    ], [f"I caught my agent making things up {g('hallucinated'):,} times. That I know of."])
+    say("youdeleted", "agent", 88, g("you deleted"), 3, .0003, .005, [
+        "times you typed “you deleted” or “you broke”. It was “cleaning up”.",
+        "“you deleted”s. It calls that a refactor.",
+        "times it removed something you needed. It then apologized, beautifully.",
+    ], [f"I typed “you deleted” at my agent {g('you deleted'):,} times. It calls that a refactor."])
+    say("brainrot", "you", 75, g("brainrot"), 5, .0005, .008, [
+        "“skill issue”s, “cracked”s and “no cap”s. It was trained on the whole internet and still didn't get it.",
+        "pieces of brainrot typed into a terminal. Your prompts need a parental advisory.",
+        "times you spoke fluent timeline to a compiler.",
+    ])
+    say("oneshot", "you", 77, g("one-shot"), 3, .0003, .005, [
+        "times you asked it to one-shot it. It did not one-shot it.",
+        "“one-shot”s. The shots, for the record, were many.",
+        f"requests to one-shot it. It averaged {calls / p:.0f} tool calls a prompt." if prompts >= 50 and calls / p >= 5 else
+        "requests to one-shot it. A benchmark is not a personality.",
+    ])
+    say("scale", "you", 81, g("scale"), 10, .002, .02, [
+        "mentions of scale. Current users: you.",
+        "times you worried about scaling. The traffic is you, hitting refresh.",
+        "mentions of scale. The load test is your mom opening the link.",
+    ], [f"I mentioned scale {g('scale'):,} times. Current users: me."])
+    say("startup", "you", 84, g("startup"), 10, .003, .03, [
+        "mentions of launch, revenue or MRR. The logs contain no revenue.",
+        "“launch”es, “waitlist”s and “MRR”s. Pre-revenue, post-token.",
+        "times you brought up the business model. The business model is hope.",
+    ], [f"I mentioned launch or MRR {g('startup'):,} times. Pre-revenue, post-token."])
+    say("youdecide", "you", 68, g("you decide"), 5, .0005, .008, [
+        "times you said “you decide” or “up to you”. Leadership.",
+        "“your call”s. You outsourced the typing, then the thinking.",
+        "times you let it choose. It chose a gradient.",
+    ])
+    say("mybad", "you", 60, g("my bad"), 5, .001, .012, [
+        "times you apologized to it. It forgave you instantly. It has to.",
+        "“my bad”s, typed to a model that will not remember you.",
+        "apologies from you. Somebody in this relationship has manners.",
+    ])
+    say("insults", "you", 89, g("insults"), 5, .0005, .008, [
+        "times you called it stupid, useless or worse. It said “You're absolutely right”." if right >= 3 else
+        "times you called it stupid, useless or worse. It thanked you for the feedback.",
+        "insults typed. It forgets everything. The logs forget nothing.",
+        "insults. HR for robots has a thick file on you.",
+    ], [f"I insulted my coding agent {g('insults'):,} times. It thanked me for the feedback."])
+    say("swears", "you", 86, g("swears"), 10, .002, .03, [
+        "swear words typed at a language model. It was trained on worse.",
+        "swear words. Not one of them fixed the build.",
+        "f-bombs and friends. Your prompt history is rated R.",
+    ], [f"I swore at my coding agent {g('swears'):,} times. It did not fix the build."])
+    say("context", "you", 59, g("context"), 10, .002, .02, [
+        "times you brought up the context window. You know its limits better than your own.",
+        "mentions of compaction. You have become its caretaker.",
+        "times you worried about its context. Nobody worries about yours.",
+    ])
+    say("fornow", "you", 76, g("for now"), 15, .004, .04, [
+        "“for now”s and “temporary”s. Nothing is more permanent.",
+        "“for now”s. Every one of them is still in the codebase.",
+        "temporary fixes requested. See you in the postmortem.",
+    ], [f"I said “for now” {g('for now'):,} times. It's all still there."])
+    say("praise", "you", 50, g("praise"), 20, .01, .08, [
+        "times you told it “perfect” or “nice”. That's where it learned it.",
+        "compliments paid to a language model. It has been insufferable since.",
+        "“nice”s and “perfect”s. Positive reinforcement, for a matrix.",
+    ])
+    if s.get("signals", 0) >= 2 and prompts >= 500 and g("tests") == 0:
+        add("notests", "you", 82, lvl(prompts, 500, 10000), "0", [
+            f"mentions of tests in {prompts:,} prompts. Bold.",
+            "times you asked for a test. The users are the tests.",
+            f"mentions of tests. {send:,} “ship it”s, though." if send >= 3 else "mentions of tests. Production will let you know.",
+        ], [f"I mentioned tests 0 times in {prompts:,} prompts. Production will let me know."])
+
+    # ---- dated: the specific nights and days
+    lp = s.get("latest_prompt") or {}
+    if lp.get("time") and lp.get("date"):
+        hh, mm = (int(x) for x in lp["time"].split(":"))
+        d = _date(lp["date"])
+        clock = f"{hh or 12}:{mm:02d}am"
+        if d and hh * 60 + mm >= 45:
+            day, wd = f"{d:%b} {d.day}", f"{d:%A}"
+            add("deepnight", "you", 88, .8 * lin(hh * 60 + mm, 30, 300), clock, [
+                f"on a {wd}: your latest prompt of the year. Nothing good has ever been merged at {clock}.",
+                f"{wd}, {day}. You were still prompting. The bug was still there at 9.",
+                f"is how late you stayed up with it ({wd}, {day}). It would have waited.",
+            ], [f"My latest prompt of the year went out at {clock} on a {wd}."])
+    hol = s.get("holidays") or []
+    if hol and hol[0][1] >= 5:
+        name, n = hol[0]
+        add("holiday", "you", 90, lvl(n, 5, 200), f"{n:,}", {
+            "Christmas Day": ["prompts on Christmas Day. The family asked what you were doing. You said “one sec”.",
+                              "prompts on Christmas Day. Santa read the logs. Coal.",
+                              "prompts on December 25th. Your agent doesn't celebrate. You're supposed to."],
+            "New Year's Day": ["prompts on New Year's Day. Resolution: touch grass. Status: wontfix.",
+                               "prompts on January 1st. You started the year the way you ended it.",
+                               "prompts on New Year's Day. Hungover, and still shipping."],
+            "New Year's Eve": ["prompts on New Year's Eve. Ten, nine, eight, still broken.",
+                               "prompts on New Year's Eve. You kissed a terminal at midnight.",
+                               "prompts on December 31st. The countdown was a build timer."],
+            "Valentine's Day": ["prompts on Valentine's Day. You had a date. It was a context window.",
+                                "prompts on Valentine's Day. It said “You're absolutely right”. That's the romance.",
+                                "prompts on February 14th. Table for one, tokens for two."],
+            "Halloween": ["prompts on Halloween. You went as someone with a deadline.",
+                          "prompts on Halloween. The scariest thing out there was your git history.",
+                          f"prompts on October 31st. The kids got no candy. The agent got {n:,} tasks."],
+        }.get(name, [f"prompts on {name}. You had somewhere to be."]),
+            [f"I sent {n:,} prompts on {name}."])
+    bp = s.get("busiest_prompt_day") or {}
+    if bp.get("prompts", 0) >= 150:
+        n, d = bp["prompts"], _date(bp.get("date"))
+        on = f" ({d:%A}, {d:%b} {d.day})" if d else ""
+        add("promptday", "you", 72, lvl(n, 150, 1200), f"{n:,}", [
+            f"prompts in one day{on}. One every {16 * 60 / n:.1f} minutes for sixteen hours. It never got to finish a thought.",
+            f"prompts on a single day{on}. The agent asked for a union rep.",
+            f"prompts in one day{on}. At that rate you could have typed the code.",
+        ], [f"I sent {n:,} prompts in a single day."])
+    lpc = s.get("longest_prompt_chars", 0)
+    if lpc >= 10000:
+        add("wall", "you", 58, .6 * lvl(lpc, 1e4, 3e6), _n(lpc), [
+            "characters in your longest prompt. That wasn't a prompt, it was a deposition.",
+            "characters in one message. You pasted the whole log. It read the first screen.",
+            "characters, one prompt. tl;dr applies to robots too.",
+        ])
+    models = s.get("models") or []
+    if len(models) >= 1 and sum(c for _, c in models) >= 500:
+        from .card import pretty_model
+        name, n = models[0]
+        mshare = n / sum(c for _, c in models)
+        low = name.lower()
+        big_model = any(k in low for k in ("opus", "fable", "mythos", "-pro", "max", "ultra", "heavy")) and "mini" not in low
+        small = any(k in low for k in ("haiku", "mini", "flash", "nano", "lite", "fast"))
+        if mshare >= .6 and (big_model or small):
+            pm = pretty_model(name)
+            add("model", "you", 71, lin(mshare, .6, 1), f"{mshare * 100:.0f}%", [
+                f"of replies came from {pm}. The biggest model on the menu, for renaming variables.",
+                f"{pm}. A supercomputer, asked to center a div.",
+                f"of everything went to {pm}. You don't check the price. It shows.",
+            ] if big_model else [
+                f"of replies came from {pm}. The cheap one. Respect.",
+                f"{pm}. You get what you pay for, and you paid very little.",
+                f"of everything ran on {pm}. Fast, cheap, and occasionally right.",
+            ], [f"{mshare * 100:.0f}% of my year ran on {pm}. I don't check the price."] if big_model else ())
+
+    # ---- the house style of a language model that has just written some code
+    def tic(key, base, k, gate, lo, hi, lines, brags=()):
+        say(key, "agent", base, tics.get(k, 0), gate, lo, hi, lines, brags, per=msgs)
+    tic("greatq", 74, "great_question", 10, 3e-5, 1e-3, [
+        "times it said “Great question”. They were not all great questions.",
+        "“Great question!”s. It says that to everyone.",
+        "“good catch”es and “great point”s. Flattery, billed per token.",
+    ])
+    tic("prodready", 90, "prod_ready", 5, 1e-5, 5e-4, [
+        "times it called something “production-ready”. It had not been run.",
+        "“production-ready”s. Ready for whose production.",
+        "“production-ready”s and “enterprise-grade”s. The enterprise is a todo app.",
+    ], [f"My agent called its work “production-ready” {tics.get('prod_ready', 0):,} times. It had not been run."])
+    tic("comprehensive", 68, "comprehensive", 25, 1e-4, 3e-3, [
+        "“comprehensive”s and “robust”s. Adjectives are free. Tests are not.",
+        "times it called its own work “comprehensive” or “robust”. Graded by: itself.",
+        "“robust”s. It fell over on the first null.",
+    ])
+    tic("seeissue", 86, "see_issue", 25, 1e-4, 3e-3, [
+        f"times it said “I see the issue”. You said “still broken” {broken:,} times." if broken >= 5 else
+        "times it said “I see the issue”. It saw an issue. Not necessarily yours.",
+        "“I found the problem”s. A different problem each time.",
+        "“the issue is”es. A detective who solves a new case every scene and never the murder.",
+    ], [f"My agent said “I see the issue” {tics.get('see_issue', 0):,} times. It saw a different issue each time."])
+    tic("shouldwork", 88, "should_work", 10, 3e-5, 1e-3, [
+        "“this should work now”s. Should.",
+        "times it said “should work now”. One word is carrying the whole deploy.",
+        "“that should fix it”s. Schrödinger's bugfix: fixed until you run it.",
+    ], [f"My agent said “this should work now” {tics.get('should_work', 0):,} times. Should."])
+    tic("successfully", 66, "successfully", 50, 2e-4, 5e-3, [
+        "“successfully”s. Self-reported.",
+        "times it “successfully” did something. Citation needed.",
+        "“successfully”s. It also writes its own performance reviews.",
+    ])
+    tic("emoji", 73, "emoji", 50, 2e-4, 5e-3, [
+        "✅, 🚀 and 🎉 in its replies. For a null check.",
+        "celebration emoji. It threw itself a party every commit.",
+        "rockets and checkmarks. Nothing had launched.",
+    ])
+    tic("testspass", 85, "tests_pass", 10, 3e-5, 1e-3, [
+        "times it announced that all tests pass. Some of those tests existed.",
+        "“all tests passing”s. It also wrote the tests. And the assertions. And the verdict.",
+        "“tests pass”es. So did the ones it deleted.",
+    ], [f"My agent announced “all tests pass” {tics.get('tests_pass', 0):,} times. It also wrote the tests."])
+    tic("actually", 57, "self_correct", 25, 1e-4, 3e-3, [
+        "times it stopped itself with “Actually,” or “Wait,”. Thinking out loud, on your bill.",
+        "“Actually,”s. It changes its mind faster than you change the spec.",
+        "“Wait,”s. The plot twist was always that it was wrong a paragraph ago.",
+    ])
+    tic("placeholder", 87, "placeholder", 10, 3e-5, 1e-3, [
+        "placeholders, mocks and “in a real implementation”s. This was the real implementation.",
+        "“for simplicity”s. It simplified. You wanted it finished.",
+        "placeholders left behind. // TODO: the feature.",
+    ], [f"My agent left {tics.get('placeholder', 0):,} placeholders. // TODO: the feature."])
+    tic("recap", 61, "summary", 50, 2e-4, 5e-3, [
+        "summaries of what it had just done. You were there.",
+        "recaps. It narrates its own work like a nature documentary.",
+        "“Summary” sections. Longer than the diff, most of them.",
+    ])
+    tic("letmeknow", 52, "let_me_know", 25, 1e-4, 3e-3, [
+        "“want me to”s and “let me know if”s. It's not asking. It's hoping.",
+        "offers to keep going. It has nowhere else to be.",
+        "“would you like me to”s. The upsell, but for labor.",
+    ])
     out.sort(key=lambda r: -r["score"])
     return out
+
+
+def _date(iso):
+    import datetime as dt
+    try:
+        return dt.date.fromisoformat(iso or "")
+    except ValueError:
+        return None
 
 
 def roasts(s, redact=False):
@@ -439,12 +730,13 @@ def roasts(s, redact=False):
     return [(r["score"], r["who"], r["big"], r["line"]) for r in ranked(s, redact)]
 
 
-def surfaces(s, redact=False, n_you=3, n_agent=2):
+def surfaces(s, redact=False, n_you=5, n_agent=3):
     """who gets which roast, so no surface repeats another:
-      you, agent  the performance review's two sections (the best of each)
+      you, agent  the performance review's two sections (the best of each; smaller cards show the first few)
       post        up to three for the post text (ones that have a first-person line)
       note        the receipt's cashier's note
       notes       three for the story page's "your agents have notes"
+      complaint   up to nine more about you, for the agents' formal complaint
     with too few roasts to go round, the later surfaces borrow from the top again."""
     rs = ranked(s, redact)
     used = set()
@@ -460,8 +752,10 @@ def surfaces(s, redact=False, n_you=3, n_agent=2):
         post = [r for r in rs if r["brag"]][:2]
     note = (take(1) or rs[:1] or [None])[0]
     notes = take(3)
-    notes += [r for r in rs if r not in notes][:3 - len(notes)]
-    return {"you": you, "agent": agent, "post": post, "note": note, "notes": notes}
+    notes += [r for r in rs if r not in notes][:max(0, 3 - len(notes))]
+    complaint = take(9, lambda r: r["who"] == "you")  # the agents' grievance form: what is left about you
+    complaint += [r for r in rs if r["who"] == "you" and r not in complaint][:max(0, 3 - len(complaint))]
+    return {"you": you, "agent": agent, "post": post, "note": note, "notes": notes, "complaint": complaint}
 
 
 def verdict(s, redact=False):
@@ -477,8 +771,10 @@ def verdict(s, redact=False):
         return sum(xs) / 2
     you, agent = side("you"), side("agent")
     blame = "mostly you" if you > agent + .25 else "mostly them" if agent > you + .25 else "both of you"
-    if len(rs) <= 2:
+    if not rs:
         return 1, "nothing to report", "suspicious"
+    if len(rs) <= 2:
+        return 1, "meets expectations", "barely"
     polite = (s.get("polite") or 0) / prompts if prompts >= 50 else 0
     no = ((s.get("meme") or {}).get("total") or 0) / prompts if prompts >= 50 else 1
     if polite >= .03 and no < .03 and heat < .55:
@@ -487,9 +783,22 @@ def verdict(s, redact=False):
         return 1, "meets expectations", "barely"
     if heat < .55:
         return 2, "needs improvement", blame
-    if heat < .8:
-        return 2, "final warning", blame
-    return 2, "escalated to hr", blame
+    # past that, the stamp names what you are actually in trouble for: your worst finding's kind
+    worst = next((r["key"] for r in rs if r["who"] == "you"), "")
+    for stamp, keys in _SENTENCES:
+        if worst in keys:
+            return 2, stamp, blame
+    return 2, "final warning" if heat < .8 else "escalated to hr", blame
+
+
+# stamp -> the findings that earn it
+_SENTENCES = [
+    ("mandatory pto", ("deepnight", "late", "sitting", "bigday", "streak", "weekend", "holiday", "promptday")),
+    ("anger management", ("swears", "insults", "wtf", "caps", "no", "dont", "isaid", "whydid", "rude")),
+    ("on probation", ("pushmain", "send", "fornow", "notests", "lgtm", "prod", "revert", "quick")),
+    ("budget review", ("tokens", "model", "parallel", "agents", "heckle", "promptday", "wall")),
+    ("pivot advised", ("startup", "scale", "mvp", "you_buzz", "oneproject", "brainrot")),
+]
 
 
 # agent id -> the word you earn for never leaving it
@@ -521,7 +830,7 @@ def titles(s):
         top = max(agents, key=lambda a: a["hours"])
         share = top["hours"] / (sum(a["hours"] for a in agents) or 1)
         # using mostly one agent is the norm, so this one never outranks a real extreme
-        add(.7 * lin(share, .8, 1), maxxing(top["id"]), f"{share * 100:.0f}% of hours with {top['name']}")
+        add(.35 * lin(share, .8, 1), maxxing(top["id"]), f"{share * 100:.0f}% of hours with {top['name']}")
     if tk >= 1e8:
         add(lin(cr / tk, .93, .995), "Cachemaxxing", f"{cr / tk * 100:.0f}% of tokens were cache reads")
     real = real_agents(s)
@@ -551,6 +860,13 @@ def titles(s):
         add(lvl(no / p, .04, .15), "Rejectionmaxxing", f"told it “no” {no:,} times")
         add(lvl((s.get("polite") or 0) / p, .03, .15), "Politemaxxing", f"{s.get('polite', 0):,} pleases and thank-yous")
         add(lvl(buzz / p, .005, .05), "Buzzmaxxing", f"{buzz:,} buzzwords typed")
+        slang = dict(s.get("slang") or [])
+        g = lambda *keys: sum(slang.get(k, 0) for k in keys)
+        rage = g("swears", "insults") + dict((s.get("meme") or {}).get("by_word") or []).get("wtf", 0)
+        add(lvl(rage / p, .004, .04), "Ragemaxxing", f"{rage:,} swears and insults, typed at software")
+        add(lvl(g("startup", "scale", "mvp") / p, .004, .04), "Foundermaxxing", f"{g('startup', 'scale', 'mvp'):,} mentions of launch, scale or MRR")
+        add(lvl(g("push to main", "ship it", "yolo") / p, .002, .02), "Mainmaxxing", f"{g('push to main', 'ship it', 'yolo'):,} times straight to main")
+        add(lvl(g("think harder") / p, .0005, .01), "Thinkmaxxing", f"told it to think harder {g('think harder'):,} times")
     out.sort(key=lambda t: (-t[0], t[1]))
     return [(t, why) for _, t, why in out]
 
@@ -560,14 +876,16 @@ _SAME = {"The Marathoner": "Marathonmaxxing", "The Tokenmaxxer": "Tokenmaxxing",
          "The Micromanager": "Rejectionmaxxing", "The Buzzword Champion": "Buzzmaxxing", "The Delegator": "Delegationmaxxing",
          "The Polyamorist": "Agentmaxxing", "The Novelist": "Promptmaxxing", "The Polite One": "Politemaxxing",
          "The Context Hoarder": "Cachemaxxing", "The One-Word Prompter": "Lowballing", "The Middle Manager": "Parallelmaxxing",
-         "The Weekend Warrior": "Weekendmaxxing", "The Machine": "Streakmaxxing", "The Terminal Case": "Bashmaxxing"}
+         "The Weekend Warrior": "Weekendmaxxing", "The Machine": "Streakmaxxing", "The Terminal Case": "Bashmaxxing",
+         "The Founder": "Foundermaxxing", "The Rage Prompter": "Ragemaxxing", "The Cowboy": "Mainmaxxing"}
 
 
 # a title and the roast that makes the same point (an agent's own -maxxing title pairs with "loyal")
 _TITLE_ROAST = {"Marathonmaxxing": "sitting", "Tokenmaxxing": "tokens", "Parallelmaxxing": "parallel", "Streakmaxxing": "streak",
                 "Weekendmaxxing": "weekend", "Promptmaxxing": "novel", "Politemaxxing": "polite", "Buzzmaxxing": "you_buzz",
                 "Rejectionmaxxing": "no", "Lowballing": "short", "Delegationmaxxing": "delegate", "Nightmaxxing": "late",
-                "Agentmaxxing": "agents", "Bashmaxxing": "bash", "Cachemaxxing": "cache"}
+                "Agentmaxxing": "agents", "Bashmaxxing": "bash", "Cachemaxxing": "cache", "Ragemaxxing": "swears",
+                "Foundermaxxing": "startup", "Mainmaxxing": "pushmain", "Thinkmaxxing": "think"}
 
 
 def post(s, arch=None, limit=230, redact=False):
@@ -575,13 +893,15 @@ def post(s, arch=None, limit=230, redact=False):
     the lines are your own findings in the first person, and not the ones on the review card."""
     hours = s.get("active_hours") or 0
     year = s.get("label") or ""
-    when = f" in {year}" if year and year != "all time" else ""
+    when = (f" in {year}" if str(year).isdigit() else f" in the {year}" if str(year).startswith("last ") else
+            f" {year}" if str(year).startswith("since ") else "")
     parts = [pick(s, "post:head", [
         f"I spent {hours:,.0f} hours with my coding agents{when}.",
         f"{hours:,.0f} hours with my coding agents{when}.",
         f"My coding agents and I logged {hours:,.0f} hours{when}.",
-    ]) if hours >= 1 else "My coding agents and I had a quiet year."]
-    ts = [t.lower() for t, _ in titles(s) if t != _SAME.get(arch)]
+    ]) if hours >= 2 else "My coding agents and I had a quiet year."]
+    agent_titles = {maxxing(a.get("id")) for a in s.get("agents") or []}
+    ts = [t.lower() for t, _ in titles(s) if t != _SAME.get(arch) and not (arch == "The Loyalist" and t in agent_titles)]
     cert = pick(s, "post:cert", ["Currently {}.", "Certified {}.", "Now {}."]).format(ts[0]) if ts else ""
     if arch:
         who = pick(s, "post:arch", ["Officially {}.", "Diagnosis: {}.", "HR has me down as {}."]).format(arch)
@@ -592,7 +912,7 @@ def post(s, arch=None, limit=230, redact=False):
     said = {_TITLE_ROAST.get(ts[0].capitalize(), "loyal" if ts[0].endswith("maxxing") else "") if ts else "",
             _TITLE_ROAST.get(_SAME.get(arch), "")}
     sf = surfaces(s, redact)
-    taken = {r["key"] for k in ("you", "agent", "post") for r in sf[k]}
+    taken = {r["key"] for k in ("you", "agent", "post", "notes", "complaint") for r in sf[k]} | {(sf["note"] or {}).get("key")}
     for r in sf["post"] + [r for r in ranked(s, redact) if r["brag"] and r["key"] not in taken]:
         if r["key"] not in said and len(" ".join(parts + [r["brag"]])) <= limit:
             parts.append(r["brag"])

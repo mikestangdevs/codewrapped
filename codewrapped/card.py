@@ -83,6 +83,13 @@ def torn(n=46, depth=1.4, seed=7):
     return "polygon(" + ",".join(top + bot) + ")"
 
 
+def fit(text, room, base=1.6):
+    """a style attribute that shrinks a headline number too long for its column (a quoted buzzword, say).
+    base is the element's usual size in em of its parent, which an inline size is measured against."""
+    n = len(str(text))
+    return f' style="font-size:{base * room / n:.2f}em;letter-spacing:0"' if n > room else ""
+
+
 def stamp(text, x, y, rot=-12, size=44, sub=None):
     subline = f'<div style="font-size:{size * .42:.0f}px;letter-spacing:2px;margin-top:4px">{e(sub)}</div>' if sub else ""
     return (f'<div class="stamp" style="left:{x:.0f}px;top:{y:.0f}px;transform:rotate({rot}deg);font-size:{size:.0f}px">'
@@ -301,8 +308,8 @@ tfoot td,tfoot th{{border-top:2px solid {INK};padding:{fs * .35:.0f}px 4px;color
 def roast_html(s, size="portrait", demo=False, redact=False):
     W, H = SIZES[size]
     n_you, n_agent = {"square": (2, 1), "portrait": (3, 2), "story": (5, 3)}[size]
-    sf = roast.surfaces(s, redact, n_you, n_agent)
-    you, agent = sf["you"], sf["agent"]
+    sf = roast.surfaces(s, redact)
+    you, agent = sf["you"][:n_you], sf["agent"][:n_agent]
     ticked, verdict, blame = roast.verdict(s, redact)
     fs = {"square": 21, "portrait": 24, "story": 26}[size]
     pw, ph = W - 120, H - 120
@@ -311,7 +318,7 @@ def roast_html(s, size="portrait", demo=False, redact=False):
         if not rows:
             return '<div class="f"><div class="fi">--</div><div class="fb">0</div><div class="ft">findings. Suspiciously clean.</div></div>'
         return "".join(
-            f'<div class="f"><div class="fi">{start + i:02d}</div><div class="fb">{e(r["big"])}</div><div class="ft">{e(r["line"])}</div></div>'
+            f'<div class="f"><div class="fi">{start + i:02d}</div><div class="fb"{fit(r["big"], 11)}>{e(r["big"])}</div><div class="ft">{e(r["line"])}</div></div>'
             for i, r in enumerate(rows))
     box = lambda label, on: f'<span class="cb"><i>{"✕" if on else ""}</i>{label}</span>'
     body = f"""{'<div class="demo">DEMO DATA</div>' if demo else ''}
@@ -324,7 +331,7 @@ def roast_html(s, size="portrait", demo=False, redact=False):
  <div class="sec">FINDINGS: YOUR AGENTS</div>{findings(agent, len(you) + 1)}
  <div class="rate"><span class="rl">OVERALL</span>{box("exceeds", ticked == 0)}{box("meets", ticked == 1)}{box("needs improvement", ticked == 2)}</div>
  <div class="foot"><span>{e(SITE)}</span><span>employee signature ____________</span></div>
- {stamp(verdict, pw - fs * (len(verdict) * 1.0 + 2.8), ph - fs * 13, -8, fs * 1.3, blame)}
+ {stamp(verdict, pw - fs * (min(len(verdict), 17) * 1.0 + 2.8), ph - fs * 13, -8, fs * 1.3 * min(1, 17 / len(verdict)), blame)}
 </div></div>"""
     css = f""".paper{{font-size:{fs}px;line-height:1.35;display:flex;flex-direction:column}}
 .hdr{{display:flex;justify-content:space-between;font-size:{fs * .7:.0f}px;letter-spacing:2px;color:{INK2}}}

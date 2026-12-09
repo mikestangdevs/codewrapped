@@ -340,6 +340,7 @@ function buildStory(S, F, opts = {}) {
     card("invoice", "the bill"),
     card("incident", "the incident report"),
     card("casefiles", "the case files"),
+    card("complaint", "the agents filed a complaint"),
     card("review", "the performance review", 7),
   ];
   if (opts.share) pages.push({ id: "share", dur: 0, title: "Share", html: opts.share });

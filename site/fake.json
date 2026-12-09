@@ -121,7 +121,19 @@
   "absolutely_right": 219,
   "apologies": 96,
   "perfect": 412,
-  "lets": 3301
+  "lets": 3301,
+  "great_question": 188,
+  "prod_ready": 141,
+  "comprehensive": 920,
+  "see_issue": 1340,
+  "should_work": 611,
+  "successfully": 2210,
+  "emoji": 3105,
+  "tests_pass": 402,
+  "self_correct": 310,
+  "placeholder": 233,
+  "summary": 1810,
+  "let_me_know": 2960
  },
  "buzz": {
   "you": [
@@ -2229,11 +2241,43 @@
    902
   ],
   [
+   "dont",
+   611
+  ],
+  [
+   "quick",
+   389
+  ],
+  [
    "fix it",
    211
   ],
   [
+   "for now",
+   204
+  ],
+  [
+   "prod",
+   166
+  ],
+  [
+   "swears",
+   143
+  ],
+  [
+   "praise",
+   120
+  ],
+  [
+   "revert",
+   97
+  ],
+  [
    "actually",
+   88
+  ],
+  [
+   "startup",
    88
   ],
   [
@@ -2241,16 +2285,72 @@
    74
   ],
   [
+   "i said",
+   71
+  ],
+  [
+   "refactor",
+   64
+  ],
+  [
+   "why did you",
+   58
+  ],
+  [
+   "scale",
+   52
+  ],
+  [
+   "push to main",
+   41
+  ],
+  [
+   "context",
+   38
+  ],
+  [
+   "think harder",
+   36
+  ],
+  [
    "bro",
    31
+  ],
+  [
+   "mvp",
+   29
+  ],
+  [
+   "insults",
+   22
   ],
   [
    "ship it",
    19
   ],
   [
+   "you deleted",
+   17
+  ],
+  [
    "still broken",
    14
+  ],
+  [
+   "my bad",
+   14
+  ],
+  [
+   "hallucinated",
+   12
+  ],
+  [
+   "one-shot",
+   11
+  ],
+  [
+   "tests",
+   9
   ],
   [
    "make it pop",
@@ -2264,5 +2364,21 @@
  "parallel": {
   "max": 9,
   "hours_3plus": 118.0
- }
+ },
+ "signals": 2,
+ "longest_prompt_chars": 48211,
+ "busiest_prompt_day": {
+  "date": "2026-09-19",
+  "prompts": 418
+ },
+ "latest_prompt": {
+  "time": "03:42",
+  "date": "2026-07-14"
+ },
+ "holidays": [
+  [
+   "Halloween",
+   64
+  ]
+ ]
 }
